@@ -16,7 +16,7 @@
 	</dict>
 	<key>AssociatedBundleIdentifiers</key>
 	<array>
-		<string>com.leftshift.restorekit.app</string>
+		<string>com.runway.restore.app</string>
 	</array>
 </dict>
 </plist>

@@ -1,8 +1,7 @@
-/* restorekit brand, same as the website (apps/landing/BRAND.md): the app is a
-   circuit board. Soldermask green, copper traces for lines, white silkscreen
-   for text and gold pads for anything you can press. Light mode is the same
-   board in white soldermask. The app follows the system color scheme and
-   token names drive every component. */
+/* Runway Restore theme: black and white. Dark mode is a black page with white
+   text and white primary buttons; light mode inverts it. Status colors stay
+   neutral (greys), only errors keep a red so they're still noticeable. Based on
+   restorekit's token system, so every component follows these variables. */
 
 @font-face {
   font-family: "Archivo";
@@ -22,52 +21,52 @@
 }
 
 :root {
-  --page: #0b2d21;
-  --bg: #103d2e;
-  --bar: #0b2d21;
-  --line: #1f5c45;
-  --line2: #2b7457;
-  --raise: #144836;
-  --ink: #f1f0e6;
-  --ink2: #c4d3c8;
-  --mut: #92b1a1;
-  --fnt: #7fa391;
-  --dim: #5f8a76;
-  --acc: #dcb660;
-  --accink: #10301f;
-  --acchov: #ecca7c;
-  --ok: #b2de93;
-  --alt: #9fc7d8;
-  --danger: #f5937c;
-  --dangersoft: rgba(245, 147, 124, 0.12);
-  --accsoft: rgba(220, 182, 96, 0.1);
-  --overlay: rgba(4, 20, 14, 0.7);
+  --page: #000000;
+  --bg: #0a0a0a;
+  --bar: #000000;
+  --line: #262626;
+  --line2: #3d3d3d;
+  --raise: #141414;
+  --ink: #ffffff;
+  --ink2: #e6e6e6;
+  --mut: #a6a6a6;
+  --fnt: #8c8c8c;
+  --dim: #666666;
+  --acc: #ffffff;
+  --accink: #000000;
+  --acchov: #d9d9d9;
+  --ok: #ffffff;
+  --alt: #bfbfbf;
+  --danger: #ff6b5b;
+  --dangersoft: rgba(255, 107, 91, 0.12);
+  --accsoft: rgba(255, 255, 255, 0.1);
+  --overlay: rgba(0, 0, 0, 0.75);
   --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Spline Sans Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @media (prefers-color-scheme: light) {
   :root {
-    --page: #e1e6dd;
-    --bg: #f4f5ef;
-    --bar: #eaeee6;
-    --line: #cbd8cd;
-    --line2: #aebfb2;
-    --raise: #fbfbf8;
-    --ink: #10301f;
-    --ink2: #264a3b;
-    --mut: #52705f;
-    --fnt: #6a8676;
-    --dim: #8fa598;
-    --acc: #8a6414;
-    --accink: #fffaf0;
-    --acchov: #745310;
-    --ok: #2f7a45;
-    --alt: #2f6f92;
-    --danger: #b23a2c;
-    --dangersoft: rgba(178, 58, 44, 0.09);
-    --accsoft: rgba(138, 100, 20, 0.09);
-    --overlay: rgba(16, 48, 31, 0.3);
+    --page: #ececec;
+    --bg: #ffffff;
+    --bar: #f5f5f5;
+    --line: #dcdcdc;
+    --line2: #bdbdbd;
+    --raise: #ffffff;
+    --ink: #000000;
+    --ink2: #1a1a1a;
+    --mut: #595959;
+    --fnt: #737373;
+    --dim: #9e9e9e;
+    --acc: #000000;
+    --accink: #ffffff;
+    --acchov: #333333;
+    --ok: #000000;
+    --alt: #4d4d4d;
+    --danger: #c0392b;
+    --dangersoft: rgba(192, 57, 43, 0.09);
+    --accsoft: rgba(0, 0, 0, 0.08);
+    --overlay: rgba(0, 0, 0, 0.35);
   }
 }
 

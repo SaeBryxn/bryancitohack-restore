@@ -141,7 +141,9 @@ Mac running macOS). Put the target Mac into DFU mode manually:
   1. Connect the target to this host with a USB-C cable using the target's
      DFU port:
        - MacBook (Air/13" Pro): the port nearest the screen on the left side.
-       - 14"/16" MacBook Pro: the port next to MagSafe.
+       - 14"/16" MacBook Pro (Apple silicon): the port next to MagSafe.
+       - Intel MacBook Pro/Air with T2 (2018-2020, e.g. 16" 2019 A2141): the
+         left-side port closest to you (front-left), away from the hinge.
        - Mac mini/Studio: the port nearest the power button/HDMI.
        - iMac: the port nearest the edge.
   2. Apple silicon laptop:
@@ -149,6 +151,13 @@ Mac running macOS). Put the target Mac into DFU mode manually:
        b. Press and release power, then immediately hold left Control, left
           Option, right Shift, and power together for about 10s.
        c. Release the three keyboard keys but keep holding power for up to 10s.
+     Intel T2 laptop:
+       a. Hold power for up to 10s until the Mac turns off.
+       b. Press and release power, then immediately hold left Control, left
+          Option, right Shift, and power together for about 3s, then release.
+       Use a USB-C data cable (an original Apple cable works best). If it
+       shows up as Recovery instead of DFU, repeat with less delay between
+       the press-and-release and the four-key hold.
      Desktop:
        a. Unplug power.
        b. Hold the power button while reconnecting power, for up to 10s.

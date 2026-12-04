@@ -1,3 +1,46 @@
+# Runway Restore
+
+Revive o restaura Macs con chip T2 o Apple silicon desde **Windows** o **macOS**, sin necesitar otra Mac.
+
+> Basado en [restorekit](https://github.com/fcjr/restorekit) de Frank Chiarulli Jr. (Apache-2.0). Esta versión cambia el nombre, usa un tema en blanco y negro, quita el auto-updater y agrega instrucciones de DFU para MacBooks Intel con T2. Ver [NOTICE](NOTICE).
+
+## Descargas
+
+En [Releases](../../releases) de este repo:
+
+| Sistema | Archivo |
+| --- | --- |
+| Windows | `Runway Restore_0.8.1_x64-setup.exe` |
+| Mac con Apple silicon (M1, M2, M3, M4...) | `Runway Restore_0.8.1_aarch64.dmg` |
+| Mac Intel | `Runway Restore_0.8.1_x64.dmg` |
+
+En Mac la app no está notarizada por Apple: la primera vez ábrela con clic derecho → **Abrir**, o en Ajustes del Sistema → Privacidad y seguridad → **Abrir igualmente**.
+
+## Uso rápido (desde Windows)
+
+1. Abre Runway Restore y conecta la Mac dañada con un **cable USB-C de datos** (uno original de Apple va mejor) al **puerto DFU**:
+   - MacBook Intel con T2 (2018–2020, p. ej. 16" 2019 A2141): puerto **izquierdo de adelante**, lejos de la bisagra.
+   - MacBook Air / Pro 13" con Apple silicon: puerto izquierdo más cercano a la bisagra.
+   - MacBook Pro 14"/16" con Apple silicon: puerto junto a MagSafe.
+2. La primera vez, la app instala el driver WinUSB (acepta el aviso de Windows).
+3. Pon la Mac en **DFU**: mantén el botón de encendido hasta 10 s para apagarla; luego presiona y suelta encendido e inmediatamente mantén **Control izq. + Option izq. + Shift der. + encendido** unos 3 s (Intel T2) o ~10 s (Apple silicon).
+4. Cuando la app muestre **DFU**, elige el modo:
+   - **Revive**: reinstala solo el firmware, conserva los datos. Pruébalo primero.
+   - **Erase & restore**: reinstala firmware y borra el disco.
+5. No desconectes nada hasta que termine.
+
+## Compilar los instaladores
+
+Los instaladores se generan con GitHub Actions (`.github/workflows/release-runway.yml`) al subir un tag `v*` o al lanzarlo a mano desde la pestaña **Actions**.
+
+## Licencia
+
+Apache-2.0 (ver [LICENSE](LICENSE)). Las versiones para Windows incluyen usbmuxd (GPL-3.0), por lo que esos binarios se distribuyen en conjunto bajo GPL-3.0; el código fuente es este repositorio.
+
+---
+
+# README original de restorekit
+
 # restorekit
 
 **Wipe, revive, and restore T2 and Apple Silicon macs (plus iPhones and iPads) from macOS, linux, or windows. No apple tools required.**

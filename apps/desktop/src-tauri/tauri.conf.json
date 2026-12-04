@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "RestoreKit",
+  "productName": "Runway Restore",
   "version": "0.8.1",
-  "identifier": "com.leftshift.restorekit.app",
+  "identifier": "com.runway.restore.app",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:1420",
@@ -13,7 +13,7 @@
   "app": {
     "windows": [
       {
-        "title": "RestoreKit",
+        "title": "Runway Restore",
         "width": 1080,
         "height": 740,
         "minWidth": 860,
@@ -27,9 +27,13 @@
   },
   "bundle": {
     "active": true,
-    "copyright": "© 2026 Frank Chiarulli Jr.",
-    "createUpdaterArtifacts": true,
-    "targets": ["app", "dmg", "deb", "appimage", "nsis"],
+    "copyright": "© 2026 Bryan Espejo. Based on restorekit © 2026 Frank Chiarulli Jr. (Apache-2.0)",
+    "createUpdaterArtifacts": false,
+    "targets": [
+      "app",
+      "dmg",
+      "nsis"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -37,7 +41,9 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "externalBin": ["binaries/helper"],
+    "externalBin": [
+      "binaries/helper"
+    ],
     "linux": {
       "deb": {
         "files": {
@@ -55,15 +61,8 @@
       "entitlements": "entitlements.plist",
       "files": {
         "Library/LaunchDaemons/com.leftshift.restorekit.helper.plist": "launchd/com.leftshift.restorekit.helper.plist"
-      }
-    }
-  },
-  "plugins": {
-    "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEIwMjU4NEIzOEU5RDgyNjcKUldSbmdwMk9zNFFsc0dmK2Vna2Z4Qm1KdDN6Rmd0bU92MGd4RC9LK2JpQVZrRlpBTk9FNERva3EK",
-      "endpoints": [
-        "https://github.com/fcjr/restorekit/releases/latest/download/latest.json"
-      ]
+      },
+      "signingIdentity": "-"
     }
   }
 }

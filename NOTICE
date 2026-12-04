@@ -1,3 +1,21 @@
+Runway Restore
+Copyright 2026 Bryan Espejo
+
+Runway Restore is a modified version (fork) of restorekit
+(https://github.com/fcjr/restorekit), Copyright 2026 Frank Chiarulli Jr.,
+licensed under the Apache License, Version 2.0.
+
+Changes made in this fork (2026, Bryan Espejo):
+  - Renamed the desktop app to "Runway Restore" (name, window title, app
+    identifier, icons).
+  - Replaced the green/gold theme with a black-and-white theme.
+  - Removed the auto-updater (it pointed at upstream restorekit releases).
+  - Added manual DFU instructions for Intel MacBooks with the T2 chip.
+  - Replaced the release workflows with one that builds only the Windows
+    installer (.exe) and the macOS disk images (.dmg).
+
+--- Original restorekit NOTICE follows ---
+
 restorekit
 Copyright 2026 Frank Chiarulli Jr.
 

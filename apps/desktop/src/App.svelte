@@ -29,7 +29,6 @@
     type SeenDevice,
     type Mode,
   } from "./lib/api";
-  import { checkForUpdates } from "./lib/updater";
 
   type Phase = "idle" | "resolving" | "downloading" | "done" | "error";
 
@@ -751,7 +750,6 @@
     }).catch(() => {});
     api.getSettings().then((s) => (autoDfu = s.auto_dfu)).catch(() => {});
     getVersion().then((v) => (appVersion = v)).catch(() => {});
-    checkForUpdates();
     refresh();
     refreshDongles();
     loadJobs();
@@ -1148,10 +1146,11 @@
     <div class="tbside" data-tauri-drag-region>
       <div class="brand">
         <svg viewBox="0 0 32 32" width="15" height="15" aria-hidden="true">
-          <rect x="7" y="7" width="18" height="18" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.8" />
-          <path d="M4 16 H10 L12.2 11 L16 21 L19 16 H28" fill="none" stroke="var(--acc)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+          <rect x="2" y="2" width="28" height="28" rx="6" fill="var(--ink)" />
+          <path d="M22.5 12.5 A7.5 7.5 0 1 0 23.5 17" fill="none" stroke="var(--page)" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M23.5 7.5 V12.8 H18.2" fill="none" stroke="var(--page)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
-        <span class="name">restorekit</span>
+        <span class="name">runway restore</span>
       </div>
     </div>
     <span class="seg tabs">
@@ -1252,7 +1251,7 @@
         <div class="hero">
           <div class="badge"><span class="pulse"></span></div>
           <div class="empty-title">No Apple devices connected</div>
-          <p class="lede">Cable a Mac to this host's DFU port, or an iPhone or iPad to any port. restorekit detects it the moment it enumerates.</p>
+          <p class="lede">Cable a Mac to this host's DFU port, or an iPhone or iPad to any port. Runway Restore detects it the moment it enumerates.</p>
         </div>
       {:else if selectedRow}
         <div class="pane">
@@ -1391,13 +1390,13 @@
           {:else if mMode === "usb"}
             <div class="notice">
               <div class="notice-body">
-                restorekit needs USB access to this {selected.kind} once before it can restore. It binds the WinUSB driver behind a single Windows prompt.
+                Runway Restore needs USB access to this {selected.kind} once before it can restore. It binds the WinUSB driver behind a single Windows prompt.
               </div>
               <button class="btn primary" onclick={openDriverSetup}>Set up USB access</button>
             </div>
           {:else if mMode === "recovery"}
             <div class="block">
-              <p class="lede">Restore needs recovery mode. restorekit downloads the firmware first, then asks this {selected.kind} to reboot into recovery mode over USB. If it doesn't trust this computer yet, tap Trust on it when asked.</p>
+              <p class="lede">Restore needs recovery mode. Runway Restore downloads the firmware first, then asks this {selected.kind} to reboot into recovery mode over USB. If it doesn't trust this computer yet, tap Trust on it when asked.</p>
               {@render restoreOptions()}
               <div class="actions">
                 <button class="btn primary" onclick={beginRestore} disabled={!!busy}>Erase &amp; restore</button>
@@ -1433,7 +1432,7 @@
           {:else if mMode === "dfu"}
             <div class="block">
               {#if selected.via_dongle}
-                <p class="lede">Restore needs DFU mode. This Mac is connected through dongle {selected.via_dongle}, so restorekit triggers DFU over the dongle. No password needed.</p>
+                <p class="lede">Restore needs DFU mode. This Mac is connected through dongle {selected.via_dongle}, so Runway Restore triggers DFU over the dongle. No password needed.</p>
               {:else}
                 <p class="lede">Restore needs DFU mode. Put this Mac into DFU to continue. The trigger asks for permission once, and only that step runs as root.</p>
               {/if}
@@ -1449,7 +1448,7 @@
               {:else if selected.mode === "restore"}
                 <p class="lede">This {selected.kind} is in restore mode. If a restore is running on it from the command line or another app, leave it until that finishes. Otherwise an interrupted restore left it here: restart it into recovery mode and it shows up ready to restore.</p>
               {:else}
-                <p class="lede">This {selected.kind} is in {modeInfo(selected).label} mode, which restorekit can't restore from. Restart it into recovery mode and it shows up ready to restore.</p>
+                <p class="lede">This {selected.kind} is in {modeInfo(selected).label} mode, which Runway Restore can't restore from. Restart it into recovery mode and it shows up ready to restore.</p>
               {/if}
               <ul class="steps">
                 <li>Keep it connected to this computer.</li>
@@ -1460,9 +1459,9 @@
           {:else if selected.mode === "kis"}
             <div class="block">
               {#if isMac}
-                <p class="lede">This Mac is in DFU over Debug USB, but restorekit couldn't read its identity. Usually another app has the device open (Chrome, Apple Configurator). Quit it, then reboot the Mac and put it back into DFU.</p>
+                <p class="lede">This Mac is in DFU over Debug USB, but Runway Restore couldn't read its identity. Usually another app has the device open (Chrome, Apple Configurator). Quit it, then reboot the Mac and put it back into DFU.</p>
               {:else}
-                <p class="lede">This Mac is in DFU over Debug USB, but restorekit couldn't read its identity. Check USB access, then reboot the Mac and put it back into DFU.</p>
+                <p class="lede">This Mac is in DFU over Debug USB, but Runway Restore couldn't read its identity. Check USB access, then reboot the Mac and put it back into DFU.</p>
               {/if}
               <div class="actions">
                 <button class="btn" onclick={rebootTarget} disabled={!!busy}>Reboot</button>
@@ -1470,7 +1469,7 @@
             </div>
           {:else if mMode === "none"}
             <div class="block">
-              <p class="lede">restorekit doesn't recognize this Apple device as a Mac, iPhone or iPad it can restore.</p>
+              <p class="lede">Runway Restore doesn't recognize this Apple device as a Mac, iPhone or iPad it can restore.</p>
             </div>
           {:else}
             <div class="block">
@@ -1778,8 +1777,8 @@
         {:else}
           <h3>Approve the DFU helper</h3>
           <p class="modal-body">
-            restorekit installs a small privileged helper so it can trigger DFU over USB-PD. Enable
-            <b>restorekit</b> under Login Items, in Allow in the Background, then come back. This window notices on its own.
+            Runway Restore installs a small privileged helper so it can trigger DFU over USB-PD. Enable
+            <b>Runway Restore</b> under Login Items, in Allow in the Background, then come back. This window notices on its own.
           </p>
           {#if approvalNote}<p class="err">{approvalNote}</p>{/if}
           <div class="modal-actions start">
@@ -1837,11 +1836,12 @@
   {#if showLicenses}
     <div class="scrim">
       <div class="modal licmodal">
-        <div class="eyebrow" style="color:var(--acc)">restorekit{appVersion ? ` ${appVersion}` : ""}</div>
+        <div class="eyebrow" style="color:var(--acc)">Runway Restore{appVersion ? ` ${appVersion}` : ""}</div>
         <h3>Third-party licenses ({licenseCount})</h3>
         <p class="modal-body" style="margin-bottom:12px">
-          restorekit bundles these open-source components (generated with cargo-about plus the
-          vendored C libraries). The restorekit source is Apache-2.0; macOS builds link Apache,
+          Runway Restore is a fork of restorekit by Frank Chiarulli Jr., modified by Bryan Espejo
+          (new name and black-and-white theme). It bundles these open-source components (generated
+          with cargo-about plus the vendored C libraries). The source is Apache-2.0; macOS builds link Apache,
           LGPL and BSD components, while Linux and Windows builds also bundle GPL-3.0 usbmuxd and
           are conveyed as a whole under GPL-3.0.
           <button class="cellcopy" onclick={() => copy("https://github.com/fcjr/restorekit")}>github.com/fcjr/restorekit</button>
