@@ -1,6 +1,8 @@
-# Runway Restore
+# BryancitoHack Restore
 
-Revive o restaura Macs con chip T2 o Apple silicon desde **Windows** o **macOS**, sin necesitar otra Mac.
+<p align="center"><img src="docs/assets/bryancito.gif" alt="Bryancito, la mascota pixel art" width="256"></p>
+
+Revive o restaura Macs con chip T2 o Apple silicon desde **Windows** o **macOS**, sin necesitar otra Mac. Hecho por **bryancitohack** (Bryan Espejo), con Bryancito, un hacker en pixel art que te acompaña mientras revive tu Mac.
 
 > Basado en [restorekit](https://github.com/fcjr/restorekit) de Frank Chiarulli Jr. (Apache-2.0). Esta versión cambia el nombre, usa un tema en blanco y negro, quita el auto-updater y agrega instrucciones de DFU para MacBooks Intel con T2. Ver [NOTICE](NOTICE).
 
@@ -10,15 +12,15 @@ En [Releases](../../releases) de este repo:
 
 | Sistema | Archivo |
 | --- | --- |
-| Windows | `Runway Restore_0.8.1_x64-setup.exe` |
-| Mac con Apple silicon (M1, M2, M3, M4...) | `Runway Restore_0.8.1_aarch64.dmg` |
-| Mac Intel | `Runway Restore_0.8.1_x64.dmg` |
+| Windows | `BryancitoHack Restore_0.8.1_x64-setup.exe` |
+| Mac con Apple silicon (M1, M2, M3, M4...) | `BryancitoHack Restore_0.8.1_aarch64.dmg` |
+| Mac Intel | `BryancitoHack Restore_0.8.1_x64.dmg` |
 
 En Mac la app no está notarizada por Apple: la primera vez ábrela con clic derecho → **Abrir**, o en Ajustes del Sistema → Privacidad y seguridad → **Abrir igualmente**.
 
 ## Uso rápido (desde Windows)
 
-1. Abre Runway Restore y conecta la Mac dañada con un **cable USB-C de datos** (uno original de Apple va mejor) al **puerto DFU**:
+1. Abre BryancitoHack Restore y conecta la Mac dañada con un **cable USB-C de datos** (uno original de Apple va mejor) al **puerto DFU**:
    - MacBook Intel con T2 (2018–2020, p. ej. 16" 2019 A2141): puerto **izquierdo de adelante**, lejos de la bisagra.
    - MacBook Air / Pro 13" con Apple silicon: puerto izquierdo más cercano a la bisagra.
    - MacBook Pro 14"/16" con Apple silicon: puerto junto a MagSafe.
@@ -31,7 +33,7 @@ En Mac la app no está notarizada por Apple: la primera vez ábrela con clic der
 
 ## Compilar los instaladores
 
-Los instaladores se generan con GitHub Actions (`.github/workflows/release-runway.yml`) al subir un tag `v*` o al lanzarlo a mano desde la pestaña **Actions**.
+Los instaladores se generan con GitHub Actions (`.github/workflows/release.yml`) al subir un tag `v*` o al lanzarlo a mano desde la pestaña **Actions**.
 
 ## Licencia
 

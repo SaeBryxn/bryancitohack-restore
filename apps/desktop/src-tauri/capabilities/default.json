@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Core capabilities for the Runway Restore window",
+  "description": "Core capabilities for the BryancitoHack Restore window",
   "windows": ["main"],
   "permissions": [
     "core:default",

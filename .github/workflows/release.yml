@@ -1,6 +1,6 @@
-name: release-runway-restore
+name: release-bryancitohack-restore
 
-# Builds the Runway Restore desktop app and attaches the installers to a GitHub
+# Builds the BryancitoHack Restore desktop app and attaches the installers to a GitHub
 # Release: a Windows NSIS installer (.exe) and macOS disk images (.dmg).
 # No Apple Developer ID / notarization: the .dmg is ad-hoc signed, so on first
 # launch macOS asks you to allow it (right-click > Open, or System Settings >
@@ -86,9 +86,9 @@ jobs:
         with:
           projectPath: apps/desktop
           tagName: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v0.8.1' }}
-          releaseName: "Runway Restore ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v0.8.1' }}"
+          releaseName: "BryancitoHack Restore ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v0.8.1' }}"
           releaseBody: |
-            Runway Restore: revive or restore Macs with Apple silicon or the T2 chip from Windows or macOS.
+            BryancitoHack Restore: revive or restore Macs with Apple silicon or the T2 chip from Windows or macOS.
             Based on restorekit by Frank Chiarulli Jr. (Apache-2.0).
 
             - Windows: download the `_x64-setup.exe`.

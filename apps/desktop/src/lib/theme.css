@@ -1,4 +1,4 @@
-/* Runway Restore theme: black and white. Dark mode is a black page with white
+/* BryancitoHack Restore theme: black and white. Dark mode is a black page with white
    text and white primary buttons; light mode inverts it. Status colors stay
    neutral (greys), only errors keep a red so they're still noticeable. Based on
    restorekit's token system, so every component follows these variables. */
@@ -41,6 +41,17 @@
   --dangersoft: rgba(255, 107, 91, 0.12);
   --accsoft: rgba(255, 255, 255, 0.1);
   --overlay: rgba(0, 0, 0, 0.75);
+  --m-k: #ffffff;
+  --m-h: #464646;
+  --m-f: #0a0a0a;
+  --m-e: #ffffff;
+  --m-l: #8c8c8c;
+  --m-w: #ffffff;
+  --m-m: #6e6e6e;
+  --m-s: #e6e6e6;
+  --m-b: #c8c8c8;
+  --m-p: #ffffff;
+  --m-d: #aaaaaa;
   --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Spline Sans Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -67,6 +78,17 @@
     --dangersoft: rgba(192, 57, 43, 0.09);
     --accsoft: rgba(0, 0, 0, 0.08);
     --overlay: rgba(0, 0, 0, 0.35);
+    --m-k: #000000;
+    --m-h: #b4b4b4;
+    --m-f: #141414;
+    --m-e: #ffffff;
+    --m-l: #7a7a7a;
+    --m-w: #ffffff;
+    --m-m: #9a9a9a;
+    --m-s: #2b2b2b;
+    --m-b: #555555;
+    --m-p: #000000;
+    --m-d: #666666;
   }
 }
 

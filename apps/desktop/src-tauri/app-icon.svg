@@ -1,5 +1,5 @@
 <svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-  <!-- Runway Restore: black tile, white circular "restore" arrow. -->
+  <!-- BryancitoHack Restore: black tile, white circular "restore" arrow. -->
   <rect x="0" y="0" width="1024" height="1024" rx="224" fill="#000000"/>
   <rect x="4" y="4" width="1016" height="1016" rx="220" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="4"/>
   <path d="M720 400 A240 240 0 1 0 752 544" fill="none" stroke="#ffffff" stroke-width="84" stroke-linecap="round"/>

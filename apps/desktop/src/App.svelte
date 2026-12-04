@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Mascot from "./lib/Mascot.svelte";
   import { onMount } from "svelte";
   import { getVersion } from "@tauri-apps/api/app";
   import licensesHtml from "./lib/licenses.html?raw";
@@ -1150,7 +1151,7 @@
           <path d="M22.5 12.5 A7.5 7.5 0 1 0 23.5 17" fill="none" stroke="var(--page)" stroke-width="2.6" stroke-linecap="round" />
           <path d="M23.5 7.5 V12.8 H18.2" fill="none" stroke="var(--page)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
-        <span class="name">runway restore</span>
+        <span class="name">bryancitohack restore</span>
       </div>
     </div>
     <span class="seg tabs">
@@ -1249,9 +1250,9 @@
         </div>
       {:else if roster.length === 0}
         <div class="hero">
-          <div class="badge"><span class="pulse"></span></div>
+          <Mascot mood="idle" scale={5} stack caption="bryancito is waiting for a Mac…" />
           <div class="empty-title">No Apple devices connected</div>
-          <p class="lede">Cable a Mac to this host's DFU port, or an iPhone or iPad to any port. Runway Restore detects it the moment it enumerates.</p>
+          <p class="lede">Cable a Mac to this host's DFU port, or an iPhone or iPad to any port. BryancitoHack Restore detects it the moment it enumerates.</p>
         </div>
       {:else if selectedRow}
         <div class="pane">
@@ -1313,6 +1314,13 @@
 
           {#if selectedJob}
             <div class="block">
+              <div class="mascotrow">
+                <Mascot
+                  mood={restoring ? "working" : selectedJob.status === "done" ? "done" : selectedJob.status === "failed" ? "failed" : "idle"}
+                  scale={4}
+                  caption={restoring ? "bryancito is reviving your Mac…" : selectedJob.status === "done" ? "Your Mac is back to life." : selectedJob.status === "failed" ? "Couldn't finish. Put it back in DFU and retry." : ""}
+                />
+              </div>
               <div class="prow">
                 <span class="plabel">{restoring ? selectedJob.step : selectedJob.status}</span>
                 <span class="ppct">{Math.round(selectedJob.progress)}%{elapsedSuffix(selectedJob)}</span>
@@ -1390,13 +1398,13 @@
           {:else if mMode === "usb"}
             <div class="notice">
               <div class="notice-body">
-                Runway Restore needs USB access to this {selected.kind} once before it can restore. It binds the WinUSB driver behind a single Windows prompt.
+                BryancitoHack Restore needs USB access to this {selected.kind} once before it can restore. It binds the WinUSB driver behind a single Windows prompt.
               </div>
               <button class="btn primary" onclick={openDriverSetup}>Set up USB access</button>
             </div>
           {:else if mMode === "recovery"}
             <div class="block">
-              <p class="lede">Restore needs recovery mode. Runway Restore downloads the firmware first, then asks this {selected.kind} to reboot into recovery mode over USB. If it doesn't trust this computer yet, tap Trust on it when asked.</p>
+              <p class="lede">Restore needs recovery mode. BryancitoHack Restore downloads the firmware first, then asks this {selected.kind} to reboot into recovery mode over USB. If it doesn't trust this computer yet, tap Trust on it when asked.</p>
               {@render restoreOptions()}
               <div class="actions">
                 <button class="btn primary" onclick={beginRestore} disabled={!!busy}>Erase &amp; restore</button>
@@ -1432,7 +1440,7 @@
           {:else if mMode === "dfu"}
             <div class="block">
               {#if selected.via_dongle}
-                <p class="lede">Restore needs DFU mode. This Mac is connected through dongle {selected.via_dongle}, so Runway Restore triggers DFU over the dongle. No password needed.</p>
+                <p class="lede">Restore needs DFU mode. This Mac is connected through dongle {selected.via_dongle}, so BryancitoHack Restore triggers DFU over the dongle. No password needed.</p>
               {:else}
                 <p class="lede">Restore needs DFU mode. Put this Mac into DFU to continue. The trigger asks for permission once, and only that step runs as root.</p>
               {/if}
@@ -1448,7 +1456,7 @@
               {:else if selected.mode === "restore"}
                 <p class="lede">This {selected.kind} is in restore mode. If a restore is running on it from the command line or another app, leave it until that finishes. Otherwise an interrupted restore left it here: restart it into recovery mode and it shows up ready to restore.</p>
               {:else}
-                <p class="lede">This {selected.kind} is in {modeInfo(selected).label} mode, which Runway Restore can't restore from. Restart it into recovery mode and it shows up ready to restore.</p>
+                <p class="lede">This {selected.kind} is in {modeInfo(selected).label} mode, which BryancitoHack Restore can't restore from. Restart it into recovery mode and it shows up ready to restore.</p>
               {/if}
               <ul class="steps">
                 <li>Keep it connected to this computer.</li>
@@ -1459,9 +1467,9 @@
           {:else if selected.mode === "kis"}
             <div class="block">
               {#if isMac}
-                <p class="lede">This Mac is in DFU over Debug USB, but Runway Restore couldn't read its identity. Usually another app has the device open (Chrome, Apple Configurator). Quit it, then reboot the Mac and put it back into DFU.</p>
+                <p class="lede">This Mac is in DFU over Debug USB, but BryancitoHack Restore couldn't read its identity. Usually another app has the device open (Chrome, Apple Configurator). Quit it, then reboot the Mac and put it back into DFU.</p>
               {:else}
-                <p class="lede">This Mac is in DFU over Debug USB, but Runway Restore couldn't read its identity. Check USB access, then reboot the Mac and put it back into DFU.</p>
+                <p class="lede">This Mac is in DFU over Debug USB, but BryancitoHack Restore couldn't read its identity. Check USB access, then reboot the Mac and put it back into DFU.</p>
               {/if}
               <div class="actions">
                 <button class="btn" onclick={rebootTarget} disabled={!!busy}>Reboot</button>
@@ -1469,7 +1477,7 @@
             </div>
           {:else if mMode === "none"}
             <div class="block">
-              <p class="lede">Runway Restore doesn't recognize this Apple device as a Mac, iPhone or iPad it can restore.</p>
+              <p class="lede">BryancitoHack Restore doesn't recognize this Apple device as a Mac, iPhone or iPad it can restore.</p>
             </div>
           {:else}
             <div class="block">
@@ -1727,6 +1735,7 @@
       <button class="linkbtn" onclick={() => (showLicenses = true)}>{isMac ? "Licenses" : "About"}</button>
       {#if configuratorErr}<span class="faint">{configuratorErr}</span>{/if}
     </span>
+    <span class="signature mono">made by <b>bryancitohack</b></span>
     {#if cache}
       <span class="footcache">
         {cache.count} cached firmware, {gib(cache.bytes)}
@@ -1777,8 +1786,8 @@
         {:else}
           <h3>Approve the DFU helper</h3>
           <p class="modal-body">
-            Runway Restore installs a small privileged helper so it can trigger DFU over USB-PD. Enable
-            <b>Runway Restore</b> under Login Items, in Allow in the Background, then come back. This window notices on its own.
+            BryancitoHack Restore installs a small privileged helper so it can trigger DFU over USB-PD. Enable
+            <b>BryancitoHack Restore</b> under Login Items, in Allow in the Background, then come back. This window notices on its own.
           </p>
           {#if approvalNote}<p class="err">{approvalNote}</p>{/if}
           <div class="modal-actions start">
@@ -1836,10 +1845,10 @@
   {#if showLicenses}
     <div class="scrim">
       <div class="modal licmodal">
-        <div class="eyebrow" style="color:var(--acc)">Runway Restore{appVersion ? ` ${appVersion}` : ""}</div>
+        <div class="eyebrow" style="color:var(--acc)">BryancitoHack Restore{appVersion ? ` ${appVersion}` : ""}</div>
         <h3>Third-party licenses ({licenseCount})</h3>
         <p class="modal-body" style="margin-bottom:12px">
-          Runway Restore is a fork of restorekit by Frank Chiarulli Jr., modified by Bryan Espejo
+          BryancitoHack Restore is a fork of restorekit by Frank Chiarulli Jr., modified by Bryan Espejo (bryancitohack)
           (new name and black-and-white theme). It bundles these open-source components (generated
           with cargo-about plus the vendored C libraries). The source is Apache-2.0; macOS builds link Apache,
           LGPL and BSD components, while Linux and Windows builds also bundle GPL-3.0 usbmuxd and
@@ -2886,5 +2895,19 @@
     border-radius: 50%;
     animation: rk-spin 0.7s linear infinite;
     display: block;
+  }
+  .mascotrow {
+    display: flex;
+    justify-content: flex-start;
+    margin: 4px 0 16px;
+  }
+  .signature {
+    color: var(--fnt);
+    font-size: 11.5px;
+    margin: 0 auto;
+  }
+  .signature b {
+    color: var(--ink);
+    font-weight: 600;
   }
 </style>
