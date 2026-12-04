@@ -1,5 +1,7 @@
 <script lang="ts">
   import Mascot from "./lib/Mascot.svelte";
+  import DfuGuide from "./lib/DfuGuide.svelte";
+  import { t, i18n, setLang } from "./lib/i18n.svelte";
   import { onMount } from "svelte";
   import { getVersion } from "@tauri-apps/api/app";
   import licensesHtml from "./lib/licenses.html?raw";
@@ -713,12 +715,12 @@
   let toast = $state("");
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
   function copy(text: string) {
-    const t = (text ?? "").trim();
-    if (!t || t === "—") return;
+    const val = (text ?? "").trim();
+    if (!val || val === "—") return;
     navigator.clipboard
-      ?.writeText(t)
+      ?.writeText(val)
       .then(() => {
-        toast = `Copied ${t}`;
+        toast = t("Copied {0}", val);
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => (toast = ""), 1100);
       })
@@ -830,7 +832,7 @@
     if (!selected) return;
     error = "";
     const dongle = selected.via_dongle;
-    busy = "Triggering DFU…";
+    busy = t("Triggering DFU…");
     try {
       const dfuDev = await api.triggerDfu(selected);
       await refresh();
@@ -848,7 +850,7 @@
     if (!selected) return;
     error = "";
     const dongle = selected.via_dongle;
-    busy = "Rebooting…";
+    busy = t("Rebooting…");
     try {
       await api.rebootTarget(selected);
       await refresh();
@@ -1004,7 +1006,7 @@
       return;
     }
     if (!selected.identifier) {
-      error = "This model isn't recognized, so firmware can't be resolved. Pick a local IPSW.";
+      error = t("This model isn't recognized, so firmware can't be resolved. Pick a local IPSW.");
       phase = "error";
       return;
     }
@@ -1082,7 +1084,7 @@
   // restore. While it asks its user to trust this computer, keep asking until
   // they answer; then wait for it to show up in recovery.
   async function takeToRecovery(d: Device) {
-    busy = `Asking the ${d.kind} to reboot into recovery mode…`;
+    busy = t("Asking the {0} to reboot into recovery mode…", d.kind);
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
     try {
       const trustDeadline = Date.now() + 120_000;
@@ -1093,7 +1095,7 @@
         } catch (e) {
           if (!String(e).includes(TRUST_PENDING)) throw e;
           if (Date.now() > trustDeadline) throw new Error(`The ${d.kind} didn't answer the Trust prompt. Try again.`);
-          busy = `Tap Trust on the ${d.kind} and enter its passcode…`;
+          busy = t("Tap Trust on the {0} and enter its passcode…", d.kind);
           await sleep(2000);
         }
       }
@@ -1103,7 +1105,7 @@
         index: Math.max(0, roster.findIndex((r) => r.ecid === d.ecid)),
       };
       selectedKey = d.ecid;
-      busy = `Waiting for the ${d.kind} to show up in recovery mode…`;
+      busy = t("Waiting for the {0} to show up in recovery mode…", d.kind);
       const deadline = Date.now() + 90_000;
       while (Date.now() < deadline) {
         await refresh();
@@ -1155,25 +1157,29 @@
       </div>
     </div>
     <span class="seg tabs">
-      <button class="segbtn" class:on={tab === "restore"} onclick={() => (tab = "restore")}>Restore</button>
-      <button class="segbtn" class:on={tab === "list"} onclick={() => (tab = "list")}>Devices</button>
+      <button class="segbtn" class:on={tab === "restore"} onclick={() => (tab = "restore")}>{t("Restore")}</button>
+      <button class="segbtn" class:on={tab === "list"} onclick={() => (tab = "list")}>{t("Devices")}</button>
       {#if dongles.length}
-        <button class="segbtn" class:on={tab === "dongles"} onclick={() => (tab = "dongles")}>Dongles</button>
+        <button class="segbtn" class:on={tab === "dongles"} onclick={() => (tab = "dongles")}>{t("Dongles")}</button>
       {/if}
       {#if historyEnabled}
-        <button class="segbtn" class:on={tab === "history"} onclick={() => { tab = "history"; loadHistory(); }}>History</button>
+        <button class="segbtn" class:on={tab === "history"} onclick={() => { tab = "history"; loadHistory(); }}>{t("History")}</button>
       {/if}
     </span>
     <div class="tbside right" data-tauri-drag-region>
       {#if tab === "restore"}
         <span class="seg viewseg">
-          <button class="segbtn" class:on={restoreView === "detail"} onclick={() => (restoreView = "detail")}>Detail</button>
-          <button class="segbtn" class:on={restoreView === "list"} onclick={() => (restoreView = "list")}>List</button>
+          <button class="segbtn" class:on={restoreView === "detail"} onclick={() => (restoreView = "detail")}>{t("Detail")}</button>
+          <button class="segbtn" class:on={restoreView === "list"} onclick={() => (restoreView = "list")}>{t("List")}</button>
         </span>
       {/if}
+      <span class="seg langseg" title={t("Language")}>
+        <button class="segbtn" class:on={i18n.lang === "es"} onclick={() => setLang("es")}>ES</button>
+        <button class="segbtn" class:on={i18n.lang === "en"} onclick={() => setLang("en")}>EN</button>
+      </span>
       <span class="host">
         <span class="hostdot" style="background:{canTrigger ? 'var(--acc)' : 'var(--fnt)'}"></span>
-        {hostLabel}
+        {t(hostLabel)}
       </span>
     </div>
   </div>
@@ -1182,8 +1188,8 @@
   {#if showBanner}
     <div class="banner">
       <span class="bandot"></span>
-      <div class="banmsg"><b>One-time setup.</b> Approve the DFU helper so triggering works without a password.</div>
-      <button class="btn primary sm" onclick={setupHelper}>Set up helper</button>
+      <div class="banmsg"><b>{t("One-time setup.")}</b> {t("Approve the DFU helper so triggering works without a password.")}</div>
+      <button class="btn primary sm" onclick={setupHelper}>{t("Set up helper")}</button>
     </div>
   {/if}
 
@@ -1191,7 +1197,7 @@
   <div class="body">
     <!-- roster: connected devices + restore jobs, unified -->
     <aside class="roster">
-      <div class="roster-head"><span>Targets</span><span class="count">{roster.length}</span></div>
+      <div class="roster-head"><span>{t("Targets")}</span><span class="count">{roster.length}</span></div>
       {#if roster.length}
         {#each roster as r (r.key)}
           {@const tag = rowTag(r)}
@@ -1200,14 +1206,14 @@
             class:sel={r.key === selectedRow?.key && !running}
             onclick={() => select(r.key)}
           >
-            <span class="mode" style="color:{tag.color}">{tag.label}</span>
+            <span class="mode" style="color:{tag.color}">{t(tag.label)}</span>
             <span class="rowmeta">
               <span class="rowname">{r.name}</span>
               {#if jobActive(r.job)}
                 <span class="minibar"><span class="minifill" style="width:{Math.max(3, Math.min(100, r.job?.progress ?? 0))}%; background:{tag.color}"></span></span>
-                <span class="rowsub">{r.job?.step}{r.job ? elapsedSuffix(r.job) : ""}</span>
+                <span class="rowsub">{t(r.job?.step)}{r.job ? elapsedSuffix(r.job) : ""}</span>
               {:else if r.job && r.job.status !== "queued"}
-                <span class="rowsub" style="color:{tag.color}">{r.job.status}{r.job.status === "failed" && r.job.message ? `: ${r.job.message}` : ""}</span>
+                <span class="rowsub" style="color:{tag.color}">{t(r.job.status)}{r.job.status === "failed" && r.job.message ? `: ${r.job.message}` : ""}</span>
               {:else}
                 <span class="rowsub">{r.ecid || (r.device ? r.device.serial : "—")}</span>
               {/if}
@@ -1215,7 +1221,7 @@
           </button>
         {/each}
       {:else}
-        <div class="roster-empty"><span class="pulse"></span><span>No devices</span></div>
+        <div class="roster-empty"><span class="pulse"></span><span>{t("No devices")}</span></div>
       {/if}
     </aside>
 
@@ -1224,48 +1230,49 @@
       {#if phase === "resolving" || phase === "downloading"}
         <div class="pane">
           <div class="eyebrow">{active?.name ?? selected?.name ?? ""}</div>
-          <h2>{progress.title}</h2>
+          <h2>{t(progress.title)}</h2>
           <div class="prow">
-            <span class="plabel">{progress.label}</span>
+            <span class="plabel">{t(progress.label)}</span>
             <span class="ppct">{Math.round(progress.pct)}%</span>
           </div>
           <div class="pbar"><div class="pfill" style="width:{Math.max(2, Math.min(100, progress.pct))}%"></div></div>
-          {#if progress.sub}<div class="psub">{progress.sub}</div>{/if}
+          {#if progress.sub}<div class="psub">{t(progress.sub)}</div>{/if}
         </div>
       {:else if phase === "done"}
         <div class="hero">
-          <div class="eyebrow ok">Downloaded</div>
+          <div class="eyebrow ok">{t("Downloaded")}</div>
           <div class="badge ok">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5 L10 17.5 L19 6.5" /></svg>
           </div>
-          <h1>Firmware ready.</h1>
-          <p class="lede">The matching firmware is cached and ready to restore.</p>
-          <button class="btn" onclick={resetAction}>Back to devices</button>
+          <h1>{t("Firmware ready.")}</h1>
+          <p class="lede">{t("The matching firmware is cached and ready to restore.")}</p>
+          <button class="btn" onclick={resetAction}>{t("Back to devices")}</button>
         </div>
       {:else if phase === "error"}
         <div class="pane">
-          <div class="eyebrow danger">Failed</div>
+          <div class="eyebrow danger">{t("Failed")}</div>
           <pre class="log danger">{error}</pre>
-          <button class="btn" onclick={resetAction}>Back</button>
+          <button class="btn" onclick={resetAction}>{t("Back")}</button>
         </div>
       {:else if roster.length === 0}
         <div class="hero">
-          <Mascot mood="idle" scale={5} stack caption="bryancito is waiting for a Mac…" />
-          <div class="empty-title">No Apple devices connected</div>
-          <p class="lede">Cable a Mac to this host's DFU port, or an iPhone or iPad to any port. BryancitoHack Restore detects it the moment it enumerates.</p>
+          <Mascot mood="idle" scale={5} stack caption={t("bryancito is waiting for a Mac…")} />
+          <div class="empty-title">{t("No Apple devices connected")}</div>
+          <p class="lede">{t("Cable a Mac to this host's DFU port, or an iPhone or iPad to any port. BryancitoHack Restore detects it the moment it enumerates.")}</p>
+          <DfuGuide />
         </div>
       {:else if selectedRow}
         <div class="pane">
           {#if selectedJob}
             <div class="eyebrow" style="color:{JOB_COLOR[selectedJob.status] ?? 'var(--acc)'}">
-              {restoring ? `Restoring, ${selectedJob.step.toLowerCase()}` : selectedJob.status}
+              {restoring ? t("Restoring, {0}", t(selectedJob.step).toLowerCase()) : t(selectedJob.status)}
             </div>
           {:else if selected}
             <div class="eyebrow" style="color:{MODE_COLOR[selected.mode]}">
-              {modeInfo(selected).label}, {modeInfo(selected).hint}
+              {t(modeInfo(selected).label)}, {t(modeInfo(selected).hint)}
             </div>
           {:else if pendingRecovery && selectedRow.ecid === pendingRecovery.ecid}
-            <div class="eyebrow" style="color:var(--alt)">Rebooting into recovery mode</div>
+            <div class="eyebrow" style="color:var(--alt)">{t("Rebooting into recovery mode")}</div>
           {/if}
           <h1 class="dtitle">
             {selectedRow.name}
@@ -1274,11 +1281,11 @@
 
           {#if selected && mMode !== "none"}
             <div class="spec">
-              <div class="k">Identifier</div><div class="v"><button class="cellcopy mono" onclick={() => copy(selected.identifier ?? "")}>{selected.identifier ?? "—"}</button></div>
+              <div class="k">{t("Identifier")}</div><div class="v"><button class="cellcopy mono" onclick={() => copy(selected.identifier ?? "")}>{selected.identifier ?? "—"}</button></div>
               {#if serialFor(selected)}
-                <div class="k">Serial</div><div class="v"><button class="cellcopy mono" onclick={() => copy(serialFor(selected) ?? "")}>{serialFor(selected)}</button></div>
+                <div class="k">{t("Serial")}</div><div class="v"><button class="cellcopy mono" onclick={() => copy(serialFor(selected) ?? "")}>{serialFor(selected)}</button></div>
               {/if}
-              <div class="k">Chip, board</div><div class="v"><button class="cellcopy mono" onclick={() => copy(`${selected.chip} ${selected.board}`.trim())}>{selected.chip || "—"} {selected.board || "—"}</button></div>
+              <div class="k">{t("Chip, board")}</div><div class="v"><button class="cellcopy mono" onclick={() => copy(`${selected.chip} ${selected.board}`.trim())}>{selected.chip || "—"} {selected.board || "—"}</button></div>
               <div class="k">ECID</div><div class="v"><button class="cellcopy mono" onclick={() => copy(selected.ecid ?? "")}>{selected.ecid || "—"}</button></div>
               {#if selected.srtg}
                 <div class="k">iBoot</div><div class="v"><button class="cellcopy mono" onclick={() => copy(selected.srtg ?? "")}>{selected.srtg}</button></div>
@@ -1287,25 +1294,25 @@
                    iPhone or iPad reaches recovery over USB from any port. -->
               {#if !selected.ios}
               {#if selected.port}
-                <div class="k">Port</div>
+                <div class="k">{t("Port")}</div>
                 <div class="v">
                   <button class="cellcopy" onclick={() => copy(selected.port?.location ?? "")}>{selected.port.location ?? "unknown"}</button>
-                  {#if selected.host_dfu_capable}<span class="tag ok">DFU port</span>{:else if selected.via_dongle}<span class="tag ok">via dongle</span>{:else if selected.connection === "hub"}<span class="tag">via hub</span>{:else}<span class="tag">not DFU</span>{/if}
+                  {#if selected.host_dfu_capable}<span class="tag ok">{t("DFU port")}</span>{:else if selected.via_dongle}<span class="tag ok">{t("via dongle")}</span>{:else if selected.connection === "hub"}<span class="tag">{t("via hub")}</span>{:else}<span class="tag">{t("not DFU")}</span>{/if}
                 </div>
               {/if}
               {#if selected.via_dongle}
-                <div class="k">Connection</div>
-                <div class="v">through dongle <button class="cellcopy" onclick={() => copy(selected.via_dongle ?? "")}>{selected.via_dongle}</button></div>
+                <div class="k">{t("Connection")}</div>
+                <div class="v">{t("through dongle")} <button class="cellcopy" onclick={() => copy(selected.via_dongle ?? "")}>{selected.via_dongle}</button></div>
               {:else if selected.connection === "hub"}
-                <div class="k">Connection</div>
-                <div class="v">behind a USB hub, so this computer can't trigger DFU</div>
+                <div class="k">{t("Connection")}</div>
+                <div class="v">{t("behind a USB hub, so this computer can't trigger DFU")}</div>
               {/if}
               {/if}
             </div>
           {:else if selectedRow.ecid}
             <div class="spec">
               <div class="k">ECID</div><div class="v"><button class="cellcopy mono" onclick={() => copy(selectedRow.ecid ?? "")}>{selectedRow.ecid}</button></div>
-              <div class="k">State</div><div class="v">{pendingRecovery?.ecid === selectedRow.ecid ? "off USB while it reboots into recovery mode" : "disconnected (restoring or rebooting)"}</div>
+              <div class="k">{t("State")}</div><div class="v">{pendingRecovery?.ecid === selectedRow.ecid ? t("off USB while it reboots into recovery mode") : t("disconnected (restoring or rebooting)")}</div>
             </div>
           {/if}
 
@@ -1318,37 +1325,37 @@
                 <Mascot
                   mood={restoring ? "working" : selectedJob.status === "done" ? "done" : selectedJob.status === "failed" ? "failed" : "idle"}
                   scale={4}
-                  caption={restoring ? "bryancito is reviving your Mac…" : selectedJob.status === "done" ? "Your Mac is back to life." : selectedJob.status === "failed" ? "Couldn't finish. Put it back in DFU and retry." : ""}
+                  caption={restoring ? t("bryancito is reviving your Mac…") : selectedJob.status === "done" ? t("Your Mac is back to life.") : selectedJob.status === "failed" ? t("Couldn't finish. Put it back in DFU and retry.") : ""}
                 />
               </div>
               <div class="prow">
-                <span class="plabel">{restoring ? selectedJob.step : selectedJob.status}</span>
+                <span class="plabel">{restoring ? t(selectedJob.step) : t(selectedJob.status)}</span>
                 <span class="ppct">{Math.round(selectedJob.progress)}%{elapsedSuffix(selectedJob)}</span>
               </div>
               <div class="pbar"><div class="pfill" style="width:{Math.max(2, Math.min(100, selectedJob.progress))}%; background:{JOB_COLOR[selectedJob.status] ?? 'var(--acc)'}"></div></div>
               {#if restoring}
-                <p class="psub">Bar is the current step, not the whole restore. Don't disconnect or reboot the target.</p>
+                <p class="psub">{t("Bar is the current step, not the whole restore. Don't disconnect or reboot the target.")}</p>
               {:else if selectedJob.status === "failed"}
-                <p class="err">{selectedJob.message || "Restore failed."}</p>
+                <p class="err">{selectedJob.message || t("Restore failed.")}</p>
               {:else if selectedJob.status === "done"}
-                <p class="psub" style="color:var(--ok)">Restored. The target is booting to Setup Assistant.</p>
+                <p class="psub" style="color:var(--ok)">{t("Restored. The target is booting to Setup Assistant.")}</p>
               {:else if selectedJob.status === "canceled"}
-                <p class="psub">Canceled.</p>
+                <p class="psub">{t("Canceled.")}</p>
               {/if}
 
               <div class="joblog-wrap">
-                <pre class="log joblog" bind:this={logEl} onscroll={onLogScroll}>{(jobLogs[selectedJob.id] ?? []).join("\n") || "Waiting for log output…"}</pre>
+                <pre class="log joblog" bind:this={logEl} onscroll={onLogScroll}>{(jobLogs[selectedJob.id] ?? []).join("\n") || t("Waiting for log output…")}</pre>
                 {#if !logFollow}
-                  <button class="livebtn" onclick={jumpToLive}>Jump to live ↓</button>
+                  <button class="livebtn" onclick={jumpToLive}>{t("Jump to live ↓")}</button>
                 {/if}
               </div>
 
               <div class="actions">
                 {#if restoring}
-                  <button class="btn danger" onclick={() => cancelJob(selectedJob.id)}>Cancel restore</button>
+                  <button class="btn danger" onclick={() => cancelJob(selectedJob.id)}>{t("Cancel restore")}</button>
                 {:else}
-                  <button class="btn primary" onclick={() => restartJob(selectedJob.id)}>Restart</button>
-                  <button class="btn" onclick={() => clearJob(selectedJob.id)}>Clear</button>
+                  <button class="btn primary" onclick={() => restartJob(selectedJob.id)}>{t("Restart")}</button>
+                  <button class="btn" onclick={() => clearJob(selectedJob.id)}>{t("Clear")}</button>
                 {/if}
               </div>
             </div>
@@ -1356,34 +1363,34 @@
             {#snippet restoreOptions()}
             <div class="opts">
               <div class="opt">
-                <span class="ok-label">{osName(selected.identifier) ?? "OS"} ver.</span>
-                <input class="field" placeholder="latest signed" bind:value={osVersion} />
+                <span class="ok-label">{t("{0} ver.", osName(selected.identifier) ?? "OS")}</span>
+                <input class="field" placeholder={t("latest signed")} bind:value={osVersion} />
               </div>
               <div class="opt">
-                <span class="ok-label">Local IPSW</span>
+                <span class="ok-label">{t("Local IPSW")}</span>
                 <span class="field pick">
                   <button class="pickbtn" class:set={ipswPath} onclick={chooseIpsw}>
-                    {ipswPath ? ipswPath.split("/").pop() : "— none —"}
+                    {ipswPath ? ipswPath.split("/").pop() : t("— none —")}
                   </button>
                   {#if ipswPath}
-                    <button class="browse" title="Use downloaded firmware instead" onclick={() => (ipswPath = null)}>clear ×</button>
+                    <button class="browse" title={t("Use downloaded firmware instead")} onclick={() => (ipswPath = null)}>{t("clear ×")}</button>
                   {:else}
-                    <button class="browse" onclick={chooseIpsw}>browse</button>
+                    <button class="browse" onclick={chooseIpsw}>{t("browse")}</button>
                   {/if}
                 </span>
               </div>
               {#if !selected.ios}
               <div class="opt">
-                <span class="ok-label">Mode</span>
+                <span class="ok-label">{t("Mode")}</span>
                 <span class="seg">
-                  <button class="segbtn" class:on={restoreMode === "restore"} onclick={() => (restoreMode = "restore")}>Erase &amp; restore</button>
-                  <button class="segbtn" class:on={restoreMode === "revive"} onclick={() => (restoreMode = "revive")}>Revive</button>
-                  <button class="segbtn" class:on={restoreMode === "obliterate"} onclick={() => (restoreMode = "obliterate")}>Obliterate</button>
+                  <button class="segbtn" class:on={restoreMode === "restore"} onclick={() => (restoreMode = "restore")}>{t("Erase & restore")}</button>
+                  <button class="segbtn" class:on={restoreMode === "revive"} onclick={() => (restoreMode = "revive")}>{t("Revive")}</button>
+                  <button class="segbtn" class:on={restoreMode === "obliterate"} onclick={() => (restoreMode = "obliterate")}>{t("Obliterate")}</button>
                 </span>
               </div>
               {/if}
               {#if restoreMode === "obliterate"}
-                <p class="opt-note">Destroys the encryption key and stops. The {selected.kind} is left wiped with no OS. Fast decommissioning wipe; run Erase &amp; restore afterward to make it usable.</p>
+                <p class="opt-note">{t("Destroys the encryption key and stops. The {0} is left wiped with no OS. Fast decommissioning wipe; run Erase & restore afterward to make it usable.", selected.kind)}</p>
               {/if}
             </div>
             {/snippet}
@@ -1391,98 +1398,102 @@
             {@render restoreOptions()}
 
             <div class="actions">
-              <button class="btn primary" onclick={beginRestore}>{RESTORE_MODE_LABEL[restoreMode]}</button>
-              <button class="btn" onclick={downloadOnly} disabled={!selected.identifier || !!ipswPath}>Download only</button>
-              <button class="btn ghost" onclick={rebootTarget} disabled={!!busy}>Reboot</button>
+              <button class="btn primary" onclick={beginRestore}>{t(RESTORE_MODE_LABEL[restoreMode])}</button>
+              <button class="btn" onclick={downloadOnly} disabled={!selected.identifier || !!ipswPath}>{t("Download only")}</button>
+              <button class="btn ghost" onclick={rebootTarget} disabled={!!busy}>{t("Reboot")}</button>
             </div>
           {:else if mMode === "usb"}
             <div class="notice">
               <div class="notice-body">
-                BryancitoHack Restore needs USB access to this {selected.kind} once before it can restore. It binds the WinUSB driver behind a single Windows prompt.
+                {t("BryancitoHack Restore needs USB access to this {0} once before it can restore. It binds the WinUSB driver behind a single Windows prompt.", selected.kind)}
               </div>
-              <button class="btn primary" onclick={openDriverSetup}>Set up USB access</button>
+              <button class="btn primary" onclick={openDriverSetup}>{t("Set up USB access")}</button>
             </div>
           {:else if mMode === "recovery"}
             <div class="block">
-              <p class="lede">Restore needs recovery mode. BryancitoHack Restore downloads the firmware first, then asks this {selected.kind} to reboot into recovery mode over USB. If it doesn't trust this computer yet, tap Trust on it when asked.</p>
+              <p class="lede">{t("Restore needs recovery mode. BryancitoHack Restore downloads the firmware first, then asks this {0} to reboot into recovery mode over USB. If it doesn't trust this computer yet, tap Trust on it when asked.", selected.kind)}</p>
               {@render restoreOptions()}
               <div class="actions">
-                <button class="btn primary" onclick={beginRestore} disabled={!!busy}>Erase &amp; restore</button>
-                <button class="btn" onclick={downloadOnly} disabled={!selected.identifier || !!ipswPath || !!busy}>Download only</button>
-                <button class="btn ghost" onclick={enterRecovery} disabled={!!busy}>Only enter recovery mode</button>
+                <button class="btn primary" onclick={beginRestore} disabled={!!busy}>{t("Erase & restore")}</button>
+                <button class="btn" onclick={downloadOnly} disabled={!selected.identifier || !!ipswPath || !!busy}>{t("Download only")}</button>
+                <button class="btn ghost" onclick={enterRecovery} disabled={!!busy}>{t("Only enter recovery mode")}</button>
               </div>
               <details class="more" open={!!supervisorPath}>
-                <summary>Supervised {selected.kind}? Skip the Trust prompt</summary>
+                <summary>{t("Supervised {0}? Skip the Trust prompt", selected.kind)}</summary>
                 <div class="opts">
                   <div class="opt">
-                    <span class="ok-label">Supervisor</span>
+                    <span class="ok-label">{t("Supervisor")}</span>
                     <span class="field pick">
                       <button class="pickbtn" class:set={supervisorPath} onclick={chooseSupervisor}>
-                        {supervisorPath ? supervisorPath.split(/[\\/]/).pop() : "— none —"}
+                        {supervisorPath ? supervisorPath.split(/[\\/]/).pop() : t("— none —")}
                       </button>
                       {#if supervisorPath}
-                        <button class="browse" title="Pair without a supervision identity" onclick={() => { supervisorPath = null; supervisorPassword = ""; }}>clear ×</button>
+                        <button class="browse" title={t("Pair without a supervision identity")} onclick={() => { supervisorPath = null; supervisorPassword = ""; }}>{t("clear ×")}</button>
                       {:else}
-                        <button class="browse" onclick={chooseSupervisor}>browse</button>
+                        <button class="browse" onclick={chooseSupervisor}>{t("browse")}</button>
                       {/if}
                     </span>
                   </div>
                   {#if supervisorNeedsPassword}
                     <div class="opt">
-                      <span class="ok-label">Password</span>
-                      <input class="field" type="password" placeholder="PKCS #12 password" bind:value={supervisorPassword} />
+                      <span class="ok-label">{t("Password")}</span>
+                      <input class="field" type="password" placeholder={t("PKCS #12 password")} bind:value={supervisorPassword} />
                     </div>
                   {/if}
-                  <p class="opt-note quiet">A supervision identity (PEM, or PKCS #12 exported from Apple Configurator) pairs a device it supervises without the Trust prompt.</p>
+                  <p class="opt-note quiet">{t("A supervision identity (PEM, or PKCS #12 exported from Apple Configurator) pairs a device it supervises without the Trust prompt.")}</p>
                 </div>
               </details>
             </div>
           {:else if mMode === "dfu"}
             <div class="block">
               {#if selected.via_dongle}
-                <p class="lede">Restore needs DFU mode. This Mac is connected through dongle {selected.via_dongle}, so BryancitoHack Restore triggers DFU over the dongle. No password needed.</p>
+                <p class="lede">{t("Restore needs DFU mode. This Mac is connected through dongle {0}, so BryancitoHack Restore triggers DFU over the dongle. No password needed.", selected.via_dongle)}</p>
               {:else}
-                <p class="lede">Restore needs DFU mode. Put this Mac into DFU to continue. The trigger asks for permission once, and only that step runs as root.</p>
+                <p class="lede">{t("Restore needs DFU mode. Put this Mac into DFU to continue. The trigger asks for permission once, and only that step runs as root.")}</p>
               {/if}
               <div class="actions">
-                <button class="btn primary" onclick={enterDfu} disabled={!!busy}>{busy ? (selected.via_dongle ? "Triggering…" : "Authorizing…") : "Enter DFU mode"}</button>
-                <button class="btn" onclick={rebootTarget} disabled={!!busy}>Reboot</button>
+                <button class="btn primary" onclick={enterDfu} disabled={!!busy}>{busy ? (selected.via_dongle ? t("Triggering…") : t("Authorizing…")) : t("Enter DFU mode")}</button>
+                <button class="btn" onclick={rebootTarget} disabled={!!busy}>{t("Reboot")}</button>
               </div>
             </div>
           {:else if mMode === "ios-manual"}
             <div class="block">
               {#if selected.mode === "mobile"}
-                <p class="lede">The ECID for this {selected.kind} is unavailable. Reconnect it or put it into recovery mode manually.</p>
+                <p class="lede">{t("The ECID for this {0} is unavailable. Reconnect it or put it into recovery mode manually.", selected.kind)}</p>
               {:else if selected.mode === "restore"}
-                <p class="lede">This {selected.kind} is in restore mode. If a restore is running on it from the command line or another app, leave it until that finishes. Otherwise an interrupted restore left it here: restart it into recovery mode and it shows up ready to restore.</p>
+                <p class="lede">{t("This {0} is in restore mode. If a restore is running on it from the command line or another app, leave it until that finishes. Otherwise an interrupted restore left it here: restart it into recovery mode and it shows up ready to restore.", selected.kind)}</p>
               {:else}
-                <p class="lede">This {selected.kind} is in {modeInfo(selected).label} mode, which BryancitoHack Restore can't restore from. Restart it into recovery mode and it shows up ready to restore.</p>
+                <p class="lede">{t("This {0} is in {1} mode, which BryancitoHack Restore can't restore from. Restart it into recovery mode and it shows up ready to restore.", selected.kind, t(modeInfo(selected).label))}</p>
               {/if}
               <ul class="steps">
-                <li>Keep it connected to this computer.</li>
-                <li>Without a Home button: press and release volume up, press and release volume down, then hold the side (or top) button until the recovery screen appears.</li>
-                <li>With a Home button: hold the Home button and the side (or top) button together until the recovery screen appears. On iPhone 7, hold volume down and the side button instead.</li>
+                <li>{t("Keep it connected to this computer.")}</li>
+                <li>{t("Without a Home button: press and release volume up, press and release volume down, then hold the side (or top) button until the recovery screen appears.")}</li>
+                <li>{t("With a Home button: hold the Home button and the side (or top) button together until the recovery screen appears. On iPhone 7, hold volume down and the side button instead.")}</li>
               </ul>
             </div>
           {:else if selected.mode === "kis"}
             <div class="block">
               {#if isMac}
-                <p class="lede">This Mac is in DFU over Debug USB, but BryancitoHack Restore couldn't read its identity. Usually another app has the device open (Chrome, Apple Configurator). Quit it, then reboot the Mac and put it back into DFU.</p>
+                <p class="lede">{t("This Mac is in DFU over Debug USB, but BryancitoHack Restore couldn't read its identity. Usually another app has the device open (Chrome, Apple Configurator). Quit it, then reboot the Mac and put it back into DFU.")}</p>
               {:else}
-                <p class="lede">This Mac is in DFU over Debug USB, but BryancitoHack Restore couldn't read its identity. Check USB access, then reboot the Mac and put it back into DFU.</p>
+                <p class="lede">{t("This Mac is in DFU over Debug USB, but BryancitoHack Restore couldn't read its identity. Check USB access, then reboot the Mac and put it back into DFU.")}</p>
               {/if}
               <div class="actions">
-                <button class="btn" onclick={rebootTarget} disabled={!!busy}>Reboot</button>
+                <button class="btn" onclick={rebootTarget} disabled={!!busy}>{t("Reboot")}</button>
               </div>
             </div>
           {:else if mMode === "none"}
             <div class="block">
-              <p class="lede">BryancitoHack Restore doesn't recognize this Apple device as a Mac, iPhone or iPad it can restore.</p>
+              <p class="lede">{t("BryancitoHack Restore doesn't recognize this Apple device as a Mac, iPhone or iPad it can restore.")}</p>
             </div>
           {:else}
             <div class="block">
-              <p class="lede">This host can't trigger DFU. Put the target into DFU by hand:</p>
-              <pre class="log">{manual}</pre>
+              <p class="lede">{t("This host can't trigger DFU. Put the target into DFU by hand:")}</p>
+              <DfuGuide identifier={selected.identifier} name={selected.name} />
+              <details class="more">
+                <summary>{t("Technical instructions (English)")}</summary>
+                <pre class="log">{manual}</pre>
+              </details>
             </div>
             {/if}
           {/if}
@@ -1492,7 +1503,7 @@
   </div>
   {:else if tab === "restore"}
     <section class="tabview">
-      <div class="tabhead"><span class="eyebrow">Targets ({roster.length})</span></div>
+      <div class="tabhead"><span class="eyebrow">{t("Targets ({0})", roster.length)}</span></div>
       {#if roster.length}
         <div class="dlist">
           {#each roster as r (r.key)}
@@ -1500,74 +1511,74 @@
             <div class="dcard">
               <div class="dcard-main">
                 <div class="dcard-head">
-                  <span class="mtag" style="color:{tag.color}">{tag.label}</span>
+                  <span class="mtag" style="color:{tag.color}">{t(tag.label)}</span>
                   <span class="dcard-name">{r.name}</span>
                   {#if r.device?.identifier}<span class="dparen">({r.device.identifier})</span>{/if}
                 </div>
                 <div class="dcard-meta">
-                  {#if r.device && serialFor(r.device)}<span>serial {serialFor(r.device)}</span>{/if}
-                  <span>ecid {r.ecid ?? "—"}</span>
-                  {#if r.device}<span>{modeInfo(r.device).label}{r.device.port?.location ? `, ${r.device.port.location}` : ""}{r.device.via_dongle ? ", via dongle" : ""}</span>{:else}<span>disconnected</span>{/if}
+                  {#if r.device && serialFor(r.device)}<span>{t("serial {0}", serialFor(r.device))}</span>{/if}
+                  <span>{t("ecid {0}", r.ecid ?? "—")}</span>
+                  {#if r.device}<span>{t(modeInfo(r.device).label)}{r.device.port?.location ? `, ${r.device.port.location}` : ""}{r.device.via_dongle ? t(", via dongle") : ""}</span>{:else}<span>{t("disconnected")}</span>{/if}
                 </div>
                 {#if r.job && jobActive(r.job)}
                   <div class="dcard-prog">
                     <span class="pbar"><span class="pfill" style="width:{Math.max(3, Math.min(100, r.job.progress))}%; background:{tag.color}"></span></span>
-                    <span class="jobpct">{Math.round(r.job.progress)}%, {r.job.step}{elapsedSuffix(r.job)}</span>
+                    <span class="jobpct">{Math.round(r.job.progress)}%, {t(r.job.step)}{elapsedSuffix(r.job)}</span>
                   </div>
                 {:else if r.job && r.job.status !== "queued"}
-                  <div class="dcard-meta"><span style="color:{tag.color}">{r.job.status}{r.job.status === "failed" && r.job.message ? `: ${r.job.message}` : ""}</span></div>
+                  <div class="dcard-meta"><span style="color:{tag.color}">{t(r.job.status)}{r.job.status === "failed" && r.job.message ? `: ${r.job.message}` : ""}</span></div>
                 {/if}
               </div>
               <div class="dcard-actions">
                 {#if r.job && jobActive(r.job)}
-                  <button class="btn danger sm" onclick={() => cancelJob(r.job!.id)}>Cancel</button>
+                  <button class="btn danger sm" onclick={() => cancelJob(r.job!.id)}>{t("Cancel")}</button>
                 {:else if r.job}
-                  <button class="btn sm" onclick={() => restartJob(r.job!.id)}>Restart</button>
-                  <button class="btn ghost sm" onclick={() => clearJob(r.job!.id)}>Clear</button>
+                  <button class="btn sm" onclick={() => restartJob(r.job!.id)}>{t("Restart")}</button>
+                  <button class="btn ghost sm" onclick={() => clearJob(r.job!.id)}>{t("Clear")}</button>
                 {:else if r.device}
                   {@const dm = deviceMode(r.device)}
                   {#if dm === "restore"}
-                    <button class="btn primary sm" disabled={!!busy} onclick={() => { selectedKey = r.key; beginRestore(); }}>Erase & restore</button>
-                    <button class="btn ghost sm" disabled={!!busy} onclick={() => { selectedKey = r.key; rebootTarget(); }}>Reboot</button>
+                    <button class="btn primary sm" disabled={!!busy} onclick={() => { selectedKey = r.key; beginRestore(); }}>{t("Erase & restore")}</button>
+                    <button class="btn ghost sm" disabled={!!busy} onclick={() => { selectedKey = r.key; rebootTarget(); }}>{t("Reboot")}</button>
                   {:else if dm === "recovery"}
-                    <button class="btn primary sm" disabled={!!busy} onclick={() => { selectedKey = r.key; beginRestore(); }}>Erase & restore</button>
-                    <button class="btn ghost sm" disabled={!!busy} onclick={() => { selectedKey = r.key; enterRecovery(); }}>Enter recovery</button>
+                    <button class="btn primary sm" disabled={!!busy} onclick={() => { selectedKey = r.key; beginRestore(); }}>{t("Erase & restore")}</button>
+                    <button class="btn ghost sm" disabled={!!busy} onclick={() => { selectedKey = r.key; enterRecovery(); }}>{t("Enter recovery")}</button>
                   {:else if dm === "dfu"}
-                    <button class="btn primary sm" disabled={!!busy} onclick={() => { selectedKey = r.key; enterDfu(); }}>Enter DFU</button>
+                    <button class="btn primary sm" disabled={!!busy} onclick={() => { selectedKey = r.key; enterDfu(); }}>{t("Enter DFU")}</button>
                   {:else if dm === "usb"}
-                    <button class="btn primary sm" onclick={() => { selectedKey = r.key; restoreView = "detail"; }}>Set up USB</button>
+                    <button class="btn primary sm" onclick={() => { selectedKey = r.key; restoreView = "detail"; }}>{t("Set up USB")}</button>
                   {/if}
                 {/if}
-                <button class="btn ghost sm" title="Full config + log" onclick={() => { select(r.key); restoreView = "detail"; }}>Open</button>
+                <button class="btn ghost sm" title={t("Full config + log")} onclick={() => { select(r.key); restoreView = "detail"; }}>{t("Open")}</button>
               </div>
             </div>
           {/each}
         </div>
       {:else}
-        <div class="tabempty">No devices connected. Cable a Mac to this host's DFU port, or an iPhone or iPad to any port.</div>
+        <div class="tabempty">{t("No devices connected. Cable a Mac to this host's DFU port, or an iPhone or iPad to any port.")}</div>
       {/if}
     </section>
   {:else if tab === "list"}
     <section class="tabview">
       <div class="tabhead">
         <span class="seg">
-          <button class="segbtn" class:on={devSubtab === "connected"} onclick={() => (devSubtab = "connected")}>Connected ({devices.length})</button>
+          <button class="segbtn" class:on={devSubtab === "connected"} onclick={() => (devSubtab = "connected")}>{t("Connected ({0})", devices.length)}</button>
           {#if historyEnabled}
-            <button class="segbtn" class:on={devSubtab === "history"} onclick={() => { devSubtab = "history"; loadSeen(); }}>All seen ({seenDevices.length})</button>
+            <button class="segbtn" class:on={devSubtab === "history"} onclick={() => { devSubtab = "history"; loadSeen(); }}>{t("All seen ({0})", seenDevices.length)}</button>
           {/if}
         </span>
         <div class="grow"></div>
         {#if historyEnabled && devSubtab === "connected"}
-          <button class="btn ghost sm" onclick={() => (showQrInList = !showQrInList)}>{showQrInList ? "Hide QR" : "Show QR"}</button>
+          <button class="btn ghost sm" onclick={() => (showQrInList = !showQrInList)}>{showQrInList ? t("Hide QR") : t("Show QR")}</button>
         {/if}
-        <button class="btn sm" onclick={doExportDevices} disabled={devSubtab === "history" ? !seenDevices.length : !devices.length}>Export CSV</button>
+        <button class="btn sm" onclick={doExportDevices} disabled={devSubtab === "history" ? !seenDevices.length : !devices.length}>{t("Export CSV")}</button>
       </div>
 
       {#if devSubtab === "connected"}
         {#if devices.length}
           <table class="tbl">
             <thead>
-              <tr><th>Serial</th><th>Model</th><th>ECID</th><th>Mode</th><th>Port</th>{#if showQrInList}<th>QR</th>{/if}<th></th></tr>
+              <tr><th>{t("Serial")}</th><th>{t("Model")}</th><th>ECID</th><th>{t("Mode")}</th><th>{t("Port")}</th>{#if showQrInList}<th>QR</th>{/if}<th></th></tr>
             </thead>
             <tbody>
               {#each devices as d}
@@ -1581,30 +1592,30 @@
                     {#if d.identifier}<button class="cellcopy mono cellsub" onclick={() => copy(d.identifier!)}>{d.identifier}</button>{/if}
                   </td>
                   <td><button class="cellcopy mono" onclick={() => copy(e ?? "")}>{e ?? "—"}</button></td>
-                  <td><button class="cellcopy" onclick={() => copy(d.mode)}><span class="mtag" style="color:{MODE_COLOR[d.mode]}">{modeInfo(d).label}</span></button></td>
+                  <td><button class="cellcopy" onclick={() => copy(d.mode)}><span class="mtag" style="color:{MODE_COLOR[d.mode]}">{t(modeInfo(d).label)}</span></button></td>
                   <td><button class="cellcopy" onclick={() => copy(d.port?.location ?? "")}>{d.port?.location ?? "—"}</button></td>
                   {#if showQrInList}
                     <td class="qrcell">{#if q && qrCache[q.value]}{@html qrCache[q.value]}{/if}</td>
                   {/if}
                   <td class="right nowrap">
-                    <button class="iconbtn" title="Open in Restore" onclick={() => openInRestore(d)}>Open</button>
+                    <button class="iconbtn" title={t("Open in Restore")} onclick={() => openInRestore(d)}>{t("Open")}</button>
                     {#if historyEnabled && q}
-                      <button class="iconbtn" title="Show QR" aria-label="Show QR" onclick={() => showQr(q.value, q.label)}>QR</button>
+                      <button class="iconbtn" title={t("Show QR")} aria-label={t("Show QR")} onclick={() => showQr(q.value, q.label)}>QR</button>
                     {/if}
-                    <button class="iconbtn" title="Copy row" aria-label="Copy row" onclick={() => copy(deviceLine(d))}>{@render copyicon()}</button>
+                    <button class="iconbtn" title={t("Copy row")} aria-label={t("Copy row")} onclick={() => copy(deviceLine(d))}>{@render copyicon()}</button>
                   </td>
                 </tr>
               {/each}
             </tbody>
           </table>
         {:else}
-          <div class="tabempty">No devices connected.</div>
+          <div class="tabempty">{t("No devices connected.")}</div>
         {/if}
-        <p class="tabnote">Serial capture works for a Mac, iPhone or iPad in recovery mode, and for booted Macs. DFU mode usually doesn't expose the hardware serial.</p>
+        <p class="tabnote">{t("Serial capture works for a Mac, iPhone or iPad in recovery mode, and for booted Macs. DFU mode usually doesn't expose the hardware serial.")}</p>
       {:else if seenDevices.length}
         <table class="tbl">
           <thead>
-            <tr><th>Serial</th><th>Model</th><th>ECID</th><th>Last mode</th><th>First seen</th><th>Last seen</th></tr>
+            <tr><th>{t("Serial")}</th><th>{t("Model")}</th><th>ECID</th><th>{t("Last mode")}</th><th>{t("First seen")}</th><th>{t("Last seen")}</th></tr>
           </thead>
           <tbody>
             {#each seenDevices as sd (sd.ecid)}
@@ -1615,28 +1626,28 @@
                   {#if sd.model_identifier}<button class="cellcopy mono cellsub" onclick={() => copy(sd.model_identifier!)}>{sd.model_identifier}</button>{/if}
                 </td>
                 <td><button class="cellcopy mono" onclick={() => copy(sd.ecid)}>{sd.ecid}</button></td>
-                <td><span class="mtag">{sd.mode}</span></td>
+                <td><span class="mtag">{t(sd.mode)}</span></td>
                 <td class="seentime">{fmtTime(sd.first_seen)}</td>
                 <td class="seentime">{fmtTime(sd.last_seen)}</td>
               </tr>
             {/each}
           </tbody>
         </table>
-        <p class="tabnote">Every device ever seen, deduped by ECID and enriched as it passes through modes.</p>
+        <p class="tabnote">{t("Every device ever seen, deduped by ECID and enriched as it passes through modes.")}</p>
       {:else}
-        <div class="tabempty">No devices seen yet. Connect a device and it's remembered here.</div>
+        <div class="tabempty">{t("No devices seen yet. Connect a device and it's remembered here.")}</div>
       {/if}
     </section>
   {:else if tab === "dongles"}
     <section class="tabview">
       <div class="tabhead">
-        <span class="eyebrow">Dongles ({dongles.length})</span>
+        <span class="eyebrow">{t("Dongles ({0})", dongles.length)}</span>
         <div class="grow"></div>
       </div>
       {#if dongles.length}
         <table class="tbl">
           <thead>
-            <tr><th>Dongle</th><th>Target</th><th>PD state</th><th>Firmware</th><th></th></tr>
+            <tr><th>{t("Dongle")}</th><th>{t("Target")}</th><th>{t("PD state")}</th><th>{t("Firmware")}</th><th></th></tr>
           </thead>
           <tbody>
             {#each dongles as dg (dg.serial)}
@@ -1648,56 +1659,56 @@
                 <td>
                   {#if dg.target}
                     <button class="cellcopy" onclick={() => copy(dg.target!.name)}>{dg.target.name}</button>
-                    <span class="cellsub"><span class="mtag" style="color:{MODE_COLOR[dg.target.mode]}">{modeInfo(dg.target).label}</span></span>
+                    <span class="cellsub"><span class="mtag" style="color:{MODE_COLOR[dg.target.mode]}">{t(modeInfo(dg.target).label)}</span></span>
                   {:else if dg.status?.target_attached}
-                    <span class="cellsub">attached, but its USB data isn't reaching this computer</span>
+                    <span class="cellsub">{t("attached, but its USB data isn't reaching this computer")}</span>
                   {:else}
-                    <span class="cellsub">no target</span>
+                    <span class="cellsub">{t("no target")}</span>
                   {/if}
                 </td>
                 <td><span class="mtag">{dg.status?.pd_state ?? "—"}</span></td>
                 <td class="nowrap">
                   {#if fwUpdating === dg.serial}
-                    <span class="cellsub">updating… {fwProgress}%</span>
+                    <span class="cellsub">{t("updating… {0}%", fwProgress)}</span>
                   {:else if fwChecks[dg.serial]?.available}
                     <span class="mtag">{dg.fw_version ?? "?"}</span>
                     <button class="btn ghost sm" disabled={!!fwUpdating || dongleBusy === dg.serial}
-                      onclick={() => dongleFwUpdate(dg.serial)}>Update to {fwChecks[dg.serial].latest}</button>
+                      onclick={() => dongleFwUpdate(dg.serial)}>{t("Update to {0}", fwChecks[dg.serial].latest)}</button>
                   {:else}
                     <span class="mtag">{dg.fw_version ?? "?"}</span>
                   {/if}
                 </td>
                 <td class="right nowrap">
                   <button class="btn primary sm" disabled={dongleBusy === dg.serial || !dg.status?.target_attached}
-                    onclick={() => dongleDfu(dg.serial)}>{dongleBusy === dg.serial ? "…" : "Enter DFU"}</button>
+                    onclick={() => dongleDfu(dg.serial)}>{dongleBusy === dg.serial ? "…" : t("Enter DFU")}</button>
                   <button class="btn ghost sm" disabled={dongleBusy === dg.serial || !dg.status?.target_attached}
-                    onclick={() => dongleReboot(dg.serial)}>Reboot</button>
+                    onclick={() => dongleReboot(dg.serial)}>{t("Reboot")}</button>
                   <button class="btn ghost sm" disabled={!!dongleBusy || !!fwUpdating || !dg.status?.target_attached}
-                    title="Cycle the target's USB connection to recover detection. Interrupts USB data. Needs Dongle-Lite/Pro firmware 0.1.3 or later (any Dongle-Pro v2 firmware)."
-                    onclick={() => dongleReplug(dg.serial)}>Replug</button>
+                    title={t("Cycle the target's USB connection to recover detection. Interrupts USB data. Needs Dongle-Lite/Pro firmware 0.1.3 or later (any Dongle-Pro v2 firmware).")}
+                    onclick={() => dongleReplug(dg.serial)}>{t("Replug")}</button>
                 </td>
               </tr>
             {/each}
           </tbody>
         </table>
         {#if error}<div class="tabnote" style="color:var(--danger)">{error}</div>{/if}
-        <p class="tabnote">Dongles trigger DFU over USB-PD, with no admin approval, from any OS. The target's USB data must reach this host to restore it.</p>
+        <p class="tabnote">{t("Dongles trigger DFU over USB-PD, with no admin approval, from any OS. The target's USB data must reach this host to restore it.")}</p>
       {:else}
-        <div class="tabempty">No RecoverKit dongles connected.</div>
+        <div class="tabempty">{t("No RecoverKit dongles connected.")}</div>
       {/if}
     </section>
   {:else if tab === "history"}
     <section class="tabview">
       <div class="tabhead">
-        <span class="eyebrow">History ({history.length})</span>
+        <span class="eyebrow">{t("History ({0})", history.length)}</span>
         <div class="grow"></div>
-        <button class="btn sm" onclick={doExportCsv} disabled={!history.length}>Export CSV</button>
-        <button class="btn ghost sm" onclick={() => (confirmingClearHistory = true)} disabled={!history.length}>Clear</button>
+        <button class="btn sm" onclick={doExportCsv} disabled={!history.length}>{t("Export CSV")}</button>
+        <button class="btn ghost sm" onclick={() => (confirmingClearHistory = true)} disabled={!history.length}>{t("Clear")}</button>
       </div>
       {#if history.length}
         <table class="tbl">
           <thead>
-            <tr><th>When</th><th>Serial</th><th>Model</th><th>ECID</th><th>Mode</th><th>Status</th><th></th></tr>
+            <tr><th>{t("When")}</th><th>{t("Serial")}</th><th>{t("Model")}</th><th>ECID</th><th>{t("Mode")}</th><th>{t("Status")}</th><th></th></tr>
           </thead>
           <tbody>
             {#each history as h, i (i)}
@@ -1706,15 +1717,15 @@
                 <td><button class="cellcopy mono" onclick={() => copy(h.serial_number ?? "")}>{h.serial_number ?? "—"}</button></td>
                 <td><button class="cellcopy mono" onclick={() => copy(h.model_identifier ?? h.name)}>{h.model_identifier ?? h.name}</button></td>
                 <td><button class="cellcopy mono" onclick={() => copy(h.ecid)}>{h.ecid || "—"}</button></td>
-                <td><button class="cellcopy" onclick={() => copy(h.mode)}><span class="mtag">{h.mode}</span></button></td>
-                <td><button class="cellcopy" onclick={() => copy(h.status)}>{h.status}</button></td>
-                <td class="right"><button class="iconbtn" title="Copy row" aria-label="Copy row" onclick={() => copy(historyLine(h))}>{@render copyicon()}</button></td>
+                <td><button class="cellcopy" onclick={() => copy(h.mode)}><span class="mtag">{t(h.mode)}</span></button></td>
+                <td><button class="cellcopy" onclick={() => copy(h.status)}>{t(h.status)}</button></td>
+                <td class="right"><button class="iconbtn" title={t("Copy row")} aria-label={t("Copy row")} onclick={() => copy(historyLine(h))}>{@render copyicon()}</button></td>
               </tr>
             {/each}
           </tbody>
         </table>
       {:else}
-        <div class="tabempty">No captures yet. Connect a Mac, iPhone or iPad in recovery mode and its serial is logged here automatically.</div>
+        <div class="tabempty">{t("No captures yet. Connect a Mac, iPhone or iPad in recovery mode and its serial is logged here automatically.")}</div>
       {/if}
     </section>
   {/if}
@@ -1723,8 +1734,8 @@
   <footer class="footer">
     <span class="footset">
       {#if canTrigger}
-        <button class="linkbtn" onclick={toggleAutoDfu} title="Automatically enter DFU on a detected booted/recovery Mac">
-          Auto-DFU: <b class:onval={autoDfu}>{autoDfu ? "on" : "off"}</b>
+        <button class="linkbtn" onclick={toggleAutoDfu} title={t("Automatically enter DFU on a detected booted/recovery Mac")}>
+          Auto-DFU: <b class:onval={autoDfu}>{autoDfu ? t("on") : t("off")}</b>
         </button>
       {/if}
       {#if isMac}
@@ -1732,15 +1743,15 @@
       {/if}
       <!-- macOS has the native About panel in the app menu; other hosts have no
            menu bar, so this modal doubles as their About. -->
-      <button class="linkbtn" onclick={() => (showLicenses = true)}>{isMac ? "Licenses" : "About"}</button>
+      <button class="linkbtn" onclick={() => (showLicenses = true)}>{isMac ? t("Licenses") : t("About")}</button>
       {#if configuratorErr}<span class="faint">{configuratorErr}</span>{/if}
     </span>
-    <span class="signature mono">made by <b>bryancitohack</b></span>
+    <span class="signature mono">{t("made by")} <b>bryancitohack</b></span>
     {#if cache}
       <span class="footcache">
-        {cache.count} cached firmware, {gib(cache.bytes)}
+        {t("{0} cached firmware, {1}", cache.count, gib(cache.bytes))}
         <span class="faint">{cache.path}</span>
-        <button class="linkbtn" onclick={() => (confirmingClear = true)} disabled={cache.count === 0}>Clear</button>
+        <button class="linkbtn" onclick={() => (confirmingClear = true)} disabled={cache.count === 0}>{t("Clear")}</button>
       </span>
     {/if}
   </footer>
@@ -1749,25 +1760,25 @@
   {#if confirming && active}
     <div class="scrim">
       <div class="modal">
-        <div class="eyebrow" style="color:{restoreMode === 'revive' ? 'var(--acc)' : 'var(--danger)'}">{RESTORE_MODE_LABEL[restoreMode]}</div>
-        <h3>{restoreMode === "revive" ? `Revive this ${active.kind}?` : restoreMode === "obliterate" ? `Obliterate this ${active.kind}?` : `Erase & restore this ${active.kind}?`}</h3>
+        <div class="eyebrow" style="color:{restoreMode === 'revive' ? 'var(--acc)' : 'var(--danger)'}">{t(RESTORE_MODE_LABEL[restoreMode])}</div>
+        <h3>{restoreMode === "revive" ? t("Revive this {0}?", active.kind) : restoreMode === "obliterate" ? t("Obliterate this {0}?", active.kind) : t("Erase & restore this {0}?", active.kind)}</h3>
         <div class="spec tight">
-          <div class="k">Target</div><div class="v">{active.name}</div>
-          <div class="k">Firmware</div><div class="v">{firmwareLine()}</div>
+          <div class="k">{t("Target")}</div><div class="v">{active.name}</div>
+          <div class="k">{t("Firmware")}</div><div class="v">{firmwareLine()}</div>
         </div>
         <p class="modal-body">
           {restoreMode === "revive"
-            ? "Revive reinstalls firmware and keeps existing data. Nothing is erased, and the target reboots when done."
+            ? t("Revive reinstalls firmware and keeps existing data. Nothing is erased, and the target reboots when done.")
             : restoreMode === "obliterate"
-              ? `This destroys the encryption key and stops. The ${active.kind} is wiped but no OS is reinstalled, so it will be left unbootable. Run Erase & restore afterward to make it usable. It cannot be undone.`
-              : `This erases all data on the target and installs a fresh copy of ${osName(firmware?.identifier ?? active.identifier) ?? "the operating system"}. It cannot be undone.`}
+              ? t("This destroys the encryption key and stops. The {0} is wiped but no OS is reinstalled, so it will be left unbootable. Run Erase & restore afterward to make it usable. It cannot be undone.", active.kind)
+              : t("This erases all data on the target and installs a fresh copy of {0}. It cannot be undone.", osName(firmware?.identifier ?? active.identifier) ?? t("the operating system"))}
           {#if active.restore_via_recovery}
-            Once the firmware is downloaded, the {active.kind} reboots into recovery mode and the restore starts.
+            {t("Once the firmware is downloaded, the {0} reboots into recovery mode and the restore starts.", active.kind)}
           {/if}
         </p>
         <div class="modal-actions">
-          <button class="btn" onclick={() => { confirming = false; active = null; }}>Cancel</button>
-          <button class="btn {restoreMode === 'revive' ? 'primary' : 'danger'}" onclick={runRestore}>{restoreMode === "revive" ? "Revive target" : RESTORE_MODE_LABEL[restoreMode]}</button>
+          <button class="btn" onclick={() => { confirming = false; active = null; }}>{t("Cancel")}</button>
+          <button class="btn {restoreMode === 'revive' ? 'primary' : 'danger'}" onclick={runRestore}>{restoreMode === "revive" ? t("Revive target") : t(RESTORE_MODE_LABEL[restoreMode])}</button>
         </div>
       </div>
     </div>
@@ -1776,26 +1787,26 @@
   {#if needsApproval}
     <div class="scrim">
       <div class="modal">
-        <div class="eyebrow" style="color:var(--acc)">DFU Helper</div>
+        <div class="eyebrow" style="color:var(--acc)">{t("DFU Helper")}</div>
         {#if approved}
           <div class="modal-success">
             <div class="badge ok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5 L10 17.5 L19 6.5" /></svg></div>
-            <h3>Helper enabled</h3>
-            <div class="modal-note">Triggering now works without a password.</div>
+            <h3>{t("Helper enabled")}</h3>
+            <div class="modal-note">{t("Triggering now works without a password.")}</div>
           </div>
         {:else}
-          <h3>Approve the DFU helper</h3>
+          <h3>{t("Approve the DFU helper")}</h3>
           <p class="modal-body">
-            BryancitoHack Restore installs a small privileged helper so it can trigger DFU over USB-PD. Enable
-            <b>BryancitoHack Restore</b> under Login Items, in Allow in the Background, then come back. This window notices on its own.
+            {t("BryancitoHack Restore installs a small privileged helper so it can trigger DFU over USB-PD. Enable")}
+            <b>BryancitoHack Restore</b> {t("under Login Items, in Allow in the Background, then come back. This window notices on its own.")}
           </p>
           {#if approvalNote}<p class="err">{approvalNote}</p>{/if}
           <div class="modal-actions start">
-            <button class="btn primary" onclick={openHelperSettings}>Open Login Items</button>
-            <button class="btn ghost" onclick={closeApproval}>Not now</button>
+            <button class="btn primary" onclick={openHelperSettings}>{t("Open Login Items")}</button>
+            <button class="btn ghost" onclick={closeApproval}>{t("Not now")}</button>
             <div class="grow"></div>
             {#if openedSettings || approvalChecking}
-              <span class="waiting"><span class="spin"></span>waiting…</span>
+              <span class="waiting"><span class="spin"></span>{t("waiting…")}</span>
             {/if}
           </div>
         {/if}
@@ -1806,22 +1817,22 @@
   {#if settingUpDriver}
     <div class="scrim">
       <div class="modal">
-        <div class="eyebrow" style="color:var(--acc)">USB Access</div>
+        <div class="eyebrow" style="color:var(--acc)">{t("USB Access")}</div>
         {#if driverDone}
           <div class="modal-success">
             <div class="badge ok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5 L10 17.5 L19 6.5" /></svg></div>
-            <h3>Driver bound</h3>
-            <div class="modal-note">Every Mac, iPhone or iPad in DFU or recovery mode cabled to this PC will just work.</div>
+            <h3>{t("Driver bound")}</h3>
+            <div class="modal-note">{t("Every Mac, iPhone or iPad in DFU or recovery mode cabled to this PC will just work.")}</div>
           </div>
         {:else}
-          <h3>Set up USB access</h3>
-          <p class="modal-body">This binds the WinUSB driver to the target behind a single Windows prompt, once per PC.</p>
+          <h3>{t("Set up USB access")}</h3>
+          <p class="modal-body">{t("This binds the WinUSB driver to the target behind a single Windows prompt, once per PC.")}</p>
           {#if driverError}<p class="err">{driverError}</p>{/if}
           <div class="modal-actions start">
-            <button class="btn primary" onclick={runDriverSetup} disabled={driverBusy}>{driverBusy ? "Binding…" : "Bind WinUSB driver"}</button>
-            <button class="btn ghost" onclick={() => (settingUpDriver = false)}>Cancel</button>
+            <button class="btn primary" onclick={runDriverSetup} disabled={driverBusy}>{driverBusy ? t("Binding…") : t("Bind WinUSB driver")}</button>
+            <button class="btn ghost" onclick={() => (settingUpDriver = false)}>{t("Cancel")}</button>
             <div class="grow"></div>
-            {#if driverBusy}<span class="waiting"><span class="spin"></span>binding…</span>{/if}
+            {#if driverBusy}<span class="waiting"><span class="spin"></span>{t("binding…")}</span>{/if}
           </div>
         {/if}
       </div>
@@ -1831,12 +1842,12 @@
   {#if confirmingClear && cache}
     <div class="scrim">
       <div class="modal">
-        <div class="eyebrow" style="color:var(--danger)">Cache</div>
-        <h3>Clear firmware cache?</h3>
-        <p class="modal-body">This deletes {cache.count} cached firmware ({gib(cache.bytes)}). You'll re-download it next time.</p>
+        <div class="eyebrow" style="color:var(--danger)">{t("Cache")}</div>
+        <h3>{t("Clear firmware cache?")}</h3>
+        <p class="modal-body">{t("This deletes {0} cached firmware ({1}). You'll re-download it next time.", cache.count, gib(cache.bytes))}</p>
         <div class="modal-actions">
-          <button class="btn" onclick={() => (confirmingClear = false)}>Cancel</button>
-          <button class="btn danger" onclick={clearCache}>Clear cache</button>
+          <button class="btn" onclick={() => (confirmingClear = false)}>{t("Cancel")}</button>
+          <button class="btn danger" onclick={clearCache}>{t("Clear cache")}</button>
         </div>
       </div>
     </div>
@@ -1846,18 +1857,14 @@
     <div class="scrim">
       <div class="modal licmodal">
         <div class="eyebrow" style="color:var(--acc)">BryancitoHack Restore{appVersion ? ` ${appVersion}` : ""}</div>
-        <h3>Third-party licenses ({licenseCount})</h3>
+        <h3>{t("Third-party licenses ({0})", licenseCount)}</h3>
         <p class="modal-body" style="margin-bottom:12px">
-          BryancitoHack Restore is a fork of restorekit by Frank Chiarulli Jr., modified by Bryan Espejo (bryancitohack)
-          (new name and black-and-white theme). It bundles these open-source components (generated
-          with cargo-about plus the vendored C libraries). The source is Apache-2.0; macOS builds link Apache,
-          LGPL and BSD components, while Linux and Windows builds also bundle GPL-3.0 usbmuxd and
-          are conveyed as a whole under GPL-3.0.
+          {t("BryancitoHack Restore is a fork of restorekit by Frank Chiarulli Jr., modified by Bryan Espejo (bryancitohack) (new name and black-and-white theme). It bundles these open-source components (generated with cargo-about plus the vendored C libraries). The source is Apache-2.0; macOS builds link Apache, LGPL and BSD components, while Linux and Windows builds also bundle GPL-3.0 usbmuxd and are conveyed as a whole under GPL-3.0.")}
           <button class="cellcopy" onclick={() => copy("https://github.com/fcjr/restorekit")}>github.com/fcjr/restorekit</button>
         </p>
         <div class="licenses licscroll">{@html licensesHtml}</div>
         <div class="modal-actions" style="margin-top:16px">
-          <button class="btn" onclick={() => (showLicenses = false)}>Close</button>
+          <button class="btn" onclick={() => (showLicenses = false)}>{t("Close")}</button>
         </div>
       </div>
     </div>
@@ -1866,15 +1873,15 @@
   {#if qrSerial}
     <div class="scrim">
       <div class="modal">
-        <div class="eyebrow" style="color:var(--acc)">Serial capture</div>
-        <h3>{qrLabel}</h3>
+        <div class="eyebrow" style="color:var(--acc)">{t("Serial capture")}</div>
+        <h3>{t(qrLabel)}</h3>
         <div class="qrwrap">
           {#if qrSvg}{@html qrSvg}{:else}<span class="qrpending">…</span>{/if}
         </div>
         <div class="qrserial">{qrSerial}</div>
         <div class="modal-actions">
-          <button class="btn" onclick={copySerial}>{copied ? "Copied" : "Copy"}</button>
-          <button class="btn ghost" onclick={closeQr}>Close</button>
+          <button class="btn" onclick={copySerial}>{copied ? t("Copied") : t("Copy")}</button>
+          <button class="btn ghost" onclick={closeQr}>{t("Close")}</button>
         </div>
       </div>
     </div>
@@ -1883,12 +1890,12 @@
   {#if confirmingClearHistory}
     <div class="scrim">
       <div class="modal">
-        <div class="eyebrow" style="color:var(--danger)">History</div>
-        <h3>Clear device history?</h3>
-        <p class="modal-body">This permanently deletes all {history.length} logged {history.length === 1 ? "capture" : "captures"}.</p>
+        <div class="eyebrow" style="color:var(--danger)">{t("History")}</div>
+        <h3>{t("Clear device history?")}</h3>
+        <p class="modal-body">{t("This permanently deletes all {0} logged {1}.", history.length, history.length === 1 ? t("capture") : t("captures"))}</p>
         <div class="modal-actions">
-          <button class="btn" onclick={() => (confirmingClearHistory = false)}>Cancel</button>
-          <button class="btn danger" onclick={clearHistory}>Clear history</button>
+          <button class="btn" onclick={() => (confirmingClearHistory = false)}>{t("Cancel")}</button>
+          <button class="btn danger" onclick={clearHistory}>{t("Clear history")}</button>
         </div>
       </div>
     </div>
@@ -2725,8 +2732,8 @@
 
   /* hero (empty / done) */
   .hero {
-    height: 100%;
-    min-height: 380px;
+    min-height: 100%;
+    padding: 28px 0;
     display: flex;
     flex-direction: column;
     align-items: center;

@@ -347,6 +347,20 @@ function browserMock(cmd: string): Promise<unknown> {
     history_clear: null,
     serial_qr_svg:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="220" height="220"><rect width="100" height="100" fill="#fff"/><rect x="12" y="12" width="24" height="24" fill="#000"/><rect x="64" y="12" width="24" height="24" fill="#000"/><rect x="12" y="64" width="24" height="24" fill="#000"/><rect x="46" y="46" width="8" height="8" fill="#000"/><rect x="64" y="64" width="10" height="10" fill="#000"/><rect x="78" y="78" width="10" height="10" fill="#000"/></svg>',
+  }
+  // Preview scenarios for screenshots: ?demo=empty (nothing connected) or
+  // ?demo=windows-t2 (Windows host, Intel T2 MacBook stuck in recovery).
+  const demo = new URLSearchParams(location.search).get("demo");
+  if (demo === "empty" || demo === "windows-t2") {
+    map.list_restore_jobs = [];
+    map.list_devices = [];
+    map.list_dongles = [];
+  }
+  if (demo === "windows-t2") {
+    map.host_can_trigger = false;
+    map.list_devices = [
+      { mode: "recovery", name: "MacBook Pro (16-inch, 2019)", kind: "Mac", identifier: "iBridge2,14", chip: "CPID:8012", board: "BDID:3a", ecid: "0xc69e826684026", srtg: "iBoot-3401.0.0.1.16", serial: "SDOM:01 CPID:8012 ECID:c69e826684026", serial_number: "C02F29BVMD6M", ios: false, restore_via_recovery: false, restorable: false, port: { dfu: true, location: "usb", rid: 0 }, driver_ready: true, connection: "direct", via_dongle: null, host_dfu_capable: false },
+    ] as Device[];
   };
   return Promise.resolve(map[cmd] ?? null);
 }

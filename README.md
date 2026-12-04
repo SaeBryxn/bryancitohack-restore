@@ -4,6 +4,9 @@
 
 Revive o restaura Macs con chip T2 o Apple silicon desde **Windows** o **macOS**, sin necesitar otra Mac. Hecho por **bryancitohack** (Bryan Espejo), con Bryancito, un hacker en pixel art que te acompaña mientras revive tu Mac.
 
+- **Español e inglés**: cambia el idioma con los botones **ES / EN** arriba a la derecha (por defecto usa el idioma de tu sistema).
+- **Guía de DFU paso a paso** según tu Mac (Intel con T2, MacBook con chip Apple o Mac de escritorio), con el puerto correcto y el aviso del cable original.
+
 > Basado en [restorekit](https://github.com/fcjr/restorekit) de Frank Chiarulli Jr. (Apache-2.0). Esta versión cambia el nombre, usa un tema en blanco y negro, quita el auto-updater y agrega instrucciones de DFU para MacBooks Intel con T2. Ver [NOTICE](NOTICE).
 
 ## Descargas
